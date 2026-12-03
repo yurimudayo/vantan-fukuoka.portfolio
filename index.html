@@ -526,7 +526,7 @@ header{background:var(--bg)!important;backdrop-filter:none!important;-webkit-bac
 /* no double-tap zoom on controls (fast repeated taps on prev/next stay taps) */
 button,a,[role=button],.pager,.pager *,dialog .nav,dialog .nav *{touch-action:manipulation}
 
-#teachIn .tlead,#contactIn .clead{word-break:keep-all;overflow-wrap:break-word;text-wrap:pretty}
+#teachIn .tlead,#contactIn .clead{text-align:justify}html[lang=ko] #teachIn .tlead,html[lang=ko] #contactIn .clead{text-justify:inter-word;word-break:normal}
 
 @media(max-width:1000px){.ex .swnote{margin-top:calc(30px - clamp(32px,4.5vw,64px) - clamp(24px,4vw,56px));margin-bottom:calc(2px - clamp(24px,4vw,56px))}}
 .curr .unit td{font-weight:700;padding-top:18px}
@@ -613,13 +613,13 @@ ja:{lang:"ja",cover:"XR・インタラクティブコンテンツ開発者\nUnre
   ["Unity (C#)",[["基礎",["C# スクリプトの基本","入力処理とインタラクションの実装","UI (Canvas)","パーティクル","アニメーション","シーン管理とゲームの流れ"]],["応用",["センサー連携（Kinect、OSC）","画像認識AR (Vuforia)","多人数で遊べる体験の設計","データの保存と可視化（JSON）","Android 向けビルド","MadMapper でのプロジェクション出力"]]],"AR 看板、I And AI Everywhere、ROBOTAVERSE"],
   ["3D・映像",[["",["Blender・Maya でのモデリング","スキャンデータ（Reality Scan、CUPIX）の活用","デジタルツイン環境の構築","After Effects・Premiere Pro での映像編集","Photoshop"]]],"VR スマートケアスペース、EVENT"],
   ["チーム制作",[["",["役割分担とレベルの統合","Notion を使った共同開発の管理","デザイナーとの連携"]]],"VR スマートケアスペース、元素の庭、願いの灯"]],
- noCpp:"Unreal Engine (Blueprint)と Unity (C#)の​授業が​可能です。",currH:"カリキュラム案",currNote:"募集要項の​年間25週に​合わせた​例です⁠（1回2コマ・⁠100分）。​4週ごとに​ひとつの​ゲームを​完成させながら​必要な​機能を​学び、​最後の​5週は​チームで​自由に​ゲームを​企画・⁠制作します。",week:"週",content:"内容",wk:w=>`第${w}週`,
+ noCpp:"Unreal Engine (Blueprint)と Unity (C#)の授業が可能です。",currH:"カリキュラム案",currNote:"募集要項の年間25週に合わせた例です（1回2コマ・100分）。4週ごとにひとつのゲームを完成させながら必要な機能を学び、最後の5週はチームで自由にゲームを企画・制作します。",week:"週",content:"内容",wk:w=>`第${w}週`,
  currUE:"例題5本＋チーム制作",currUN:"例題5本＋チーム制作",
  profH:"プロフィール",prof1:"初めて扱う技術も、プロジェクトの中で実際に手を動かしながら習得し、定められた期限までに形にしてきました。チームで取り組む際は、役割分担とルールを先に決め、それぞれの作業がひとつに自然とつながるようにしています。そして、完成したものが体験する人にどう感じられ、何を残すのかを最も大切にしています。",
  ltc:[["Learn","技術とトレンドを追い続け、新しいツールを自分から学ぶ"],["Think","身につけた技術をどんなコンテンツに広げられるか考える"],["Create","アイデアを実現できる形にし、完成度を高める"]],
  prof2:"研究テーマは教育用VRのUXデザインです。修士研究では、心肺蘇生（CPR）の手順を学ぶVRコンテンツを用いて、学習効果を高める設計を検証しました。",
  histH:"学歴・経歴",skillsH:"スキル",skills:[["ゲームエンジン","Unreal Engine 5 (Blueprint, UMG, Sequencer)<br>Unity (C#)"],["3D・映像","Blender, Maya<br>After Effects, Premiere Pro<br>Photoshop"]],
- contactH:"お問い合わせ",contactP:"作品についての​ご質問や、​より​詳しい​情報が​必要な​場合は、​お気軽に​メールで​ご連絡ください。",copy:"コピー",copied:"コピーしました",copyFail:"選択してコピーしてください",close:"閉じる",
+ contactH:"お問い合わせ",contactP:"作品についてのご質問や、より詳しい情報が必要な場合は、お気軽にメールでご連絡ください。",copy:"コピー",copied:"コピーしました",copyFail:"選択してコピーしてください",close:"閉じる",
  L:{period:"期間",place:"展示・発注元",team:"チーム",role:"担当",ov:"概要",did:"担当した内容",tech:"使用技術",hard:"工夫した点",res:"成果",use:"授業での活かし方"}},
 ko:{lang:"ko",cover:"XR·인터랙티브 콘텐츠 개발자\nUnreal Engine·Unity",nav:["프로필","스킬","작품","커리큘럼(안)","문의"],
  role:"Unreal Engine과 Unity로 게임과 체험형 콘텐츠를 개발합니다.",name:"오유림",tag:"",
@@ -635,7 +635,7 @@ ko:{lang:"ko",cover:"XR·인터랙티브 콘텐츠 개발자\nUnreal Engine·Uni
   ["Unity (C#)",[["기초",["C# 스크립트 기초","입력 처리와 인터랙션 구현","UI (Canvas)","파티클","애니메이션","씬 관리와 게임 흐름"]],["응용",["센서 연동(Kinect, OSC)","이미지 인식 AR (Vuforia)","여러 명이 함께하는 체험 설계","데이터 저장과 시각화(JSON)","Android 빌드","MadMapper 프로젝션 출력"]]],"AR 간판, I And AI Everywhere, ROBOTAVERSE"],
   ["3D·영상",[["",["Blender·Maya 모델링","스캔 데이터(Reality Scan, CUPIX) 활용","디지털 트윈 환경 구축","After Effects·Premiere Pro 영상 편집","Photoshop"]]],"VR 스마트돌봄스페이스, EVENT"],
   ["팀 제작",[["",["역할 분담과 레벨 통합","Notion을 활용한 협업 관리","디자이너와의 협업"]]],"VR 스마트돌봄스페이스, 원소의 정원, 소원등"]],
- noCpp:"Unreal Engine (Blueprint)과 Unity (C#) 수업이 가능합니다.",currH:"커리큘럼(안)",currNote:"모집공고의 연간 25주에 맞춘 예시입니다(1회 2차시⁠·⁠100분). 4주마다 게임 하나를 완성하며 필요한 기능을 배우고, 마지막 5주는 팀별로 원하는 게임을 기획⁠·⁠제작합니다.",week:"주차",content:"내용",wk:w=>`${w}주차`,
+ noCpp:"Unreal Engine (Blueprint)과 Unity (C#) 수업이 가능합니다.",currH:"커리큘럼(안)",currNote:"모집공고의 연간 25주에 맞춘 예시입니다(1회 2차시·100분). 4주마다 게임 하나를 완성하며 필요한 기능을 배우고, 마지막 5주는 팀별로 원하는 게임을 기획·제작합니다.",week:"주차",content:"내용",wk:w=>`${w}주차`,
  currUE:"예제 5개 + 팀 제작",currUN:"예제 5개 + 팀 제작",
  profH:"프로필",prof1:"처음 다루는 기술도 프로젝트 속에서 직접 익히며, 정해진 기한 안에 결과물을 완성해 왔습니다. 팀으로 작업할 때는 역할 분담과 규칙을 먼저 정해, 각자의 작업이 하나로 자연스럽게 이어지도록 합니다. 그리고 완성한 결과물이 체험하는 사람에게 어떻게 느껴지고 무엇을 남길지를 가장 중요하게 생각합니다.",
  ltc:[["Learn","기술과 트렌드를 꾸준히 따라가며 새로운 툴을 스스로 익힙니다"],["Think","익힌 기술을 어떤 콘텐츠로 넓힐 수 있을지 고민합니다"],["Create","아이디어를 실현 가능한 형태로 만들고 완성도를 높입니다"]],
@@ -869,7 +869,7 @@ function render(){document.title=lang==='ko'?'오유림 포트폴리오｜XR·�
  const WA=W.concat(WC);const groups=[['unreal','Unreal Engine',W.filter(w=>w.f==='unreal')],['unity','Unity',W.filter(w=>w.f==='unity')],['cine','Cinematic',WC]];
  const piece=w=>{const d=w[lang];return `<article class="piece" id="w-${w.id}"><button class="scr" data-id="${w.id}" aria-label="${d.t}">${vid(w.v,w.v,d.t,false,w.tall)}</button><div class="plabel"><div><h3>${d.t}</h3><p class="meta">${d.period}<br>${d.place}</p></div><div><p>${d.ov}</p><p class="tech">${d.tech}</p><button class="more" data-id="${w.id}">${U.more} →</button></div></div></article>`};
  $('worksIn').innerHTML=`<div class="ex"><div class="exside"><h2 class="big">${U.worksH}</h2><p class="swnote"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V11m0-1.5a1.5 1.5 0 0 1 3 0V11m0-.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-1a6 6 0 0 1-4.6-2.1L4 15.6a1.5 1.5 0 0 1 2.2-2l2.8 2.4"/></svg></span><span>${U.swNote}</span></p><nav class="idx" id="idx" aria-label="${U.tilesLabel}">${groups.map(g=>`<div class="ig"><b>${g[1]}</b>${g[2].map(w=>[`w-${w.id}`,w[lang].short]).map(x=>`<a href="#${x[0]}" data-go="${x[0]}">${x[1]}</a>`).join('')}</div>`).join('')}</nav></div><div class="pieces solo">${groups.map(g=>`<section class="grp" id="g-${g[0]}">${g[2].map(piece).join('')}</section>`).join('')}<div class="pager"><button type="button" data-step="-1"><b aria-hidden="true">←</b><span></span></button><span class="cnt"></span><button type="button" data-step="1"><span></span><b aria-hidden="true">→</b></button></div></div></div>`;
- $('teachIn').innerHTML=`<h2 class="big">${U.teachH}</h2><p class="tlead">${U.noCpp}<br>${U.currNote}</p>
+ $('teachIn').innerHTML=`<h2 class="big">${U.teachH}</h2><p class="tlead">${U.noCpp}${lang==='ko'?' ':''}${U.currNote}</p>
 <div class="curr"><div class="ctabs" role="tablist">${[["UE","Unreal Engine",U.currUE],["UN","Unity",U.currUN]].map(c=>`<button type="button" role="tab" data-c="${c[0]}" aria-selected="${curTab===c[0]}">${c[1]}<span>${c[2]}</span></button>`).join("")}</div><div class="cgrid">${[["UE","Unreal Engine",U.currUE],["UN","Unity",U.currUN]].map(c=>`<div class="cpanel" role="tabpanel" data-c="${c[0]}"${curTab===c[0]?"":" hidden"}><div class="cph"><b>${c[1]}</b><span>${c[2]}</span></div>${table(CUR[lang][c[0]],U)}</div>`).join("")}</div></div>`;
  $('profIn').innerHTML=`<div><h2 class="big">${U.profH}</h2><p>${U.prof1}</p></div><div><h3 class="l2">${U.histH}</h3><ol class="time">${HIST[lang].map(h=>`<li><span class="d">${h[0]}</span><span>${h[1]}</span></li>`).join('')}</ol></div>`;
  $('skillsIn').innerHTML=`<h2 class="big">${U.skillsH}</h2><p class="tlead">${U.skillsLead}</p><div class="teach">${U.teach.map(c=>`<div><h3 class="l2">${c[0]}</h3>${c[1].map(g=>(g[0]?`<h4>${g[0]}</h4>`:'')+`<ul>${g[1].map(x=>`<li>${x}</li>`).join('')}</ul>`).join('')}<p class="from">${U.fromL}${c[2]}</p></div>`).join('')}</div>`;

@@ -1044,9 +1044,14 @@ function step(dt){t+=dt;
  if(!fine&&!tilt&&!down){ty=Math.sin(t*.5)*.35;tp=Math.cos(t*.37)*.18;}
  burst+=(0-burst)*Math.min(1,dt*2.2);
  pa+=(paT-pa)*Math.min(1,dt*(paT>pa?4:2.5));for(let i=0;i<3;i++)P[i]+=(PT[i]-P[i])*Math.min(1,dt*7);}
-function loop(now){const raw=(now-(last||now));const dt=Math.min(.05,raw/1000);last=now;
- /* safety net: only if frames stay slow for ~1s, step resolution down a little (never below 80%) */
- if(raw>0&&raw<200){ft+=raw;fn++;if(fn>=60){if(ft/fn>26&&qs>.8){qs=Math.max(.8,qs-.1);size();}ft=0;fn=0;}}step(dt);draw();if(run)raf=requestAnimationFrame(loop);}
+let good=0,lastUp=-1e9,lastDown=-1e9,ceil=1;function loop(now){const raw=(now-(last||now));const dt=Math.min(.1,raw/1000);last=now;
+ /* keep the motion at real speed even when frames are slow (dt up to 0.1s), and adapt the render size:
+    step down when frames stay slow for ~half a second, step back up once they are comfortably fast again */
+ if(raw>0&&raw<250){ft+=raw;fn++;if(fn>=30){const avg=ft/fn;
+   if(avg>21&&qs>.6){if(now-lastUp<6000)ceil=qs-.1;qs=Math.max(.6,qs-.1);good=0;lastDown=now;size();}
+   else if(avg<18&&qs<ceil-.01&&now-lastDown>8000){if(++good>=8){qs=Math.min(ceil,qs+.1);good=0;lastUp=now;size();}}else good=0;
+   ft=0;fn=0;}}
+ step(dt);draw();if(run)raf=requestAnimationFrame(loop);}
 function start(){if(run)return;if(calm){draw();return;}run=true;last=0;raf=requestAnimationFrame(loop);}
 function stop(){run=false;cancelAnimationFrame(raf);}
 function aim(x,y){const r=cv.getBoundingClientRect();let px=(x-r.left-cssCx)/cssS,py=-(y-r.top-cssCy)/cssS;const L=Math.hypot(px,py),M=1.75;if(L>M){px*=M/L;py*=M/L;}

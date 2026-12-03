@@ -459,7 +459,7 @@ dialog{--bg:#1A1B1E;--wall:#131411;--ink:#EDEDE8;--quiet:#9E9E96;--line:#33353B;
 /* hero */
 .cover .frame{display:none}
 #cv3d,#cv3f{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;opacity:calc(1 - var(--p,0) * 1.4)}
-#cv3d{z-index:0}.cover > .word{z-index:1}#cv3f{z-index:2}
+#cv3d{z-index:0}.cover > .word{z-index:1}#cv3f{display:none}
 .cover > .kicker,.cover > .who,.cover > .cuez{z-index:3}
 .cover{touch-action:pan-y;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 @media(hover:hover) and (pointer:fine){.cover{cursor:grab}.cover.grabbing{cursor:grabbing}}
@@ -930,7 +930,7 @@ dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close();});
 dlg.addEventListener('close',()=>{document.documentElement.classList.remove('locked');const v=body.querySelector('video');if(v){v.pause();v.removeAttribute('src');v.load();}body.innerHTML='';});
 render();setHH();updFab();
 /* cover: ray-marched liquid chrome (core + ring + orbiters + lime drop); pointer pulls a drop, drag spins, tap splashes */
-(function(){const cv=document.getElementById('cv3d');const cf=document.getElementById('cv3f');const fx=cf&&cf.getContext('2d');const cover=document.getElementById('cover');if(!cv)return;
+(function(){const cv=document.getElementById('cv3d');const cf=null;/* the front-layer copy is no longer needed: the main canvas already sits above the title (saves a second render pass and a GPU read-back every frame) */const fx=cf&&cf.getContext('2d');const cover=document.getElementById('cover');if(!cv)return;
 const gl=cv.getContext('webgl',{alpha:true,premultipliedAlpha:true,antialias:false,depth:false,powerPreference:'high-performance'});if(!gl)return;
 const fine=matchMedia('(hover:hover) and (pointer:fine)').matches;
 const VS='attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
@@ -1057,7 +1057,7 @@ function start(){if(run)return;if(calm){draw();return;}run=true;last=0;raf=reque
 function stop(){run=false;cancelAnimationFrame(raf);}
 function aim(x,y){const r=cv.getBoundingClientRect();let px=(x-r.left-cssCx)/cssS,py=-(y-r.top-cssCy)/cssS;const L=Math.hypot(px,py),M=1.75;if(L>M){px*=M/L;py*=M/L;}
  PT=[px,py,.45];return L;}
-/* pointer: mouse hover pulls a drop; drag spins (mouse and touch); tap splashes. Phones get a second lime drop instead of the pointer drop */
+/* pointer: mouse hover pulls a drop; drag spins (mouse and touch); a click splashes (mouse only). Phones get a second lime drop instead of the pointer drop */
 cover.addEventListener('pointerdown',e=>{if(e.button>0||e.target.closest('a,button'))return;down={x:e.clientX,y:e.clientY,lx:e.clientX,ly:e.clientY,lt:performance.now(),moved:false,id:e.pointerId};
  if(e.pointerType==='mouse'){cover.classList.add('grabbing');aim(e.clientX,e.clientY);}});
 addEventListener('pointermove',e=>{if(fine&&e.pointerType==='mouse'){const r=cover.getBoundingClientRect();const inside=e.clientY>=r.top&&e.clientY<=r.bottom;const L=aim(e.clientX,e.clientY);paT=inside?Math.max(0,Math.min(1,1.25-(L-1)*.35)):0;}
@@ -1065,7 +1065,7 @@ addEventListener('pointermove',e=>{if(fine&&e.pointerType==='mouse'){const r=cov
  if(Math.abs(e.clientX-down.x)+Math.abs(e.clientY-down.y)>6)down.moved=true;
  yaw+=dx*.008;pitch+=dy*.006;vy=dx*.008/dt;vp=dy*.006/dt;vy=Math.max(-8,Math.min(8,vy));vp=Math.max(-5,Math.min(5,vp));
  down.lx=e.clientX;down.ly=e.clientY;down.lt=now;if(calm)draw();},{passive:true});
-const up=e=>{if(!down||(e&&e.pointerId!==down.id))return;if(!down.moved&&e&&e.type==='pointerup')burst=1;cover.classList.remove('grabbing');if(!fine)paT=0;down=null;};
+const up=e=>{if(!down||(e&&e.pointerId!==down.id))return;if(!down.moved&&e&&e.type==='pointerup'&&e.pointerType==='mouse')burst=1;cover.classList.remove('grabbing');if(!fine)paT=0;down=null;};
 addEventListener('pointerup',up);addEventListener('pointercancel',e=>{if(down&&e.pointerId===down.id){cover.classList.remove('grabbing');if(!fine)paT=0;down=null;}});
 cover.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')paT=0;});
 /* Android tilt; iOS keeps the auto sway (no permission prompt) */

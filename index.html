@@ -1036,7 +1036,7 @@ function mat(){const cyw=Math.cos(yaw+ty),syw=Math.sin(yaw+ty),cp=Math.cos(pitch
  return new Float32Array([cyw,sp*syw,-cp*syw, 0,cp,sp, syw,-sp*cyw,cp*cyw]);}
 function draw(){textTex();gl.clear(gl.COLOR_BUFFER_BIT);
  gl.uniform2f(U.uRes,cv.width,cv.height);gl.uniform2f(U.uC,cx,cy);gl.uniform1f(U.uS,S);gl.uniform1f(U.uT,t);gl.uniform1f(U.uBurst,burst);
- gl.uniform1f(U.uPa,pa);gl.uniform1f(U.uL2,0);gl.uniform3f(U.uP,P[0],P[1],P[2]);gl.uniformMatrix3fv(U.uR,false,mat());
+ gl.uniform1f(U.uPa,pa);gl.uniform1f(U.uL2,fine?0:1);gl.uniform3f(U.uP,P[0],P[1],P[2]);gl.uniformMatrix3fv(U.uR,false,mat());
  if(fx){gl.uniform1f(U.uMode,1);gl.drawArrays(gl.TRIANGLES,0,3);fx.clearRect(0,0,cf.width,cf.height);fx.drawImage(cv,0,0);gl.clear(gl.COLOR_BUFFER_BIT);}
  gl.uniform1f(U.uMode,0);gl.drawArrays(gl.TRIANGLES,0,3);}
 function step(dt){t+=dt;
@@ -1057,22 +1057,16 @@ function start(){if(run)return;if(calm){draw();return;}run=true;last=0;raf=reque
 function stop(){run=false;cancelAnimationFrame(raf);}
 function aim(x,y){const r=cv.getBoundingClientRect();let px=(x-r.left-cssCx)/cssS,py=-(y-r.top-cssCy)/cssS;const L=Math.hypot(px,py),M=1.75;if(L>M){px*=M/L;py*=M/L;}
  PT=[px,py,.45];return L;}
-/* pointer: mouse hover pulls a drop and drag spins; touch drag pulls the drop, press-and-hold then drag spins; a click splashes (mouse only) */
-/* touch: a plain drag pulls the drop; press and hold (still) for a moment, then drag, to spin */
-let holdT=0;const endSpin=()=>{clearTimeout(holdT);holdT=0;setTimeout(()=>{window._heroSpin=false;},60);};
-cover.addEventListener('pointerdown',e=>{if(e.button>0||e.target.closest('a,button'))return;const touch=e.pointerType!=='mouse';
- down={x:e.clientX,y:e.clientY,lx:e.clientX,ly:e.clientY,lt:performance.now(),moved:false,id:e.pointerId,spin:!touch};
- if(!touch)cover.classList.add('grabbing');aim(e.clientX,e.clientY);
- if(touch){paT=.9;clearTimeout(holdT);holdT=setTimeout(()=>{if(down&&!down.moved){down.spin=true;window._heroSpin=true;paT=0;if(navigator.vibrate)try{navigator.vibrate(12);}catch(_){} }},380);}});
-cover.addEventListener('touchmove',e=>{if(window._heroSpin&&e.cancelable)e.preventDefault();},{passive:false});
+/* pointer: mouse hover pulls a drop, drag spins, a click splashes; touch drag only spins. Phones get a second lime drop instead of the pointer drop */
+cover.addEventListener('pointerdown',e=>{if(e.button>0||e.target.closest('a,button'))return;down={x:e.clientX,y:e.clientY,lx:e.clientX,ly:e.clientY,lt:performance.now(),moved:false,id:e.pointerId};
+ if(e.pointerType==='mouse'){cover.classList.add('grabbing');aim(e.clientX,e.clientY);}});
 addEventListener('pointermove',e=>{if(fine&&e.pointerType==='mouse'){const r=cover.getBoundingClientRect();const inside=e.clientY>=r.top&&e.clientY<=r.bottom;const L=aim(e.clientX,e.clientY);paT=inside?Math.max(0,Math.min(1,1.25-(L-1)*.35)):0;}
  if(!down||e.pointerId!==down.id)return;const now=performance.now(),dt=Math.max(8,now-down.lt)/1000;const dx=e.clientX-down.lx,dy=e.clientY-down.ly;
- if(Math.abs(e.clientX-down.x)+Math.abs(e.clientY-down.y)>(down.spin?6:10)){down.moved=true;if(!down.spin){clearTimeout(holdT);holdT=0;}}
- if(down.spin){yaw+=dx*.008;pitch+=dy*.006;vy=dx*.008/dt;vp=dy*.006/dt;vy=Math.max(-8,Math.min(8,vy));vp=Math.max(-5,Math.min(5,vp));}
- else{aim(e.clientX,e.clientY);paT=.9;}
+ if(Math.abs(e.clientX-down.x)+Math.abs(e.clientY-down.y)>6)down.moved=true;
+ yaw+=dx*.008;pitch+=dy*.006;vy=dx*.008/dt;vp=dy*.006/dt;vy=Math.max(-8,Math.min(8,vy));vp=Math.max(-5,Math.min(5,vp));
  down.lx=e.clientX;down.ly=e.clientY;down.lt=now;if(calm)draw();},{passive:true});
-const up=e=>{if(!down||(e&&e.pointerId!==down.id))return;if(!down.moved&&e&&e.type==='pointerup'&&e.pointerType==='mouse')burst=1;cover.classList.remove('grabbing');if(!fine)paT=0;down=null;endSpin();};
-addEventListener('pointerup',up);addEventListener('pointercancel',e=>{if(down&&e.pointerId===down.id){cover.classList.remove('grabbing');if(!fine)paT=0;down=null;endSpin();}});
+const up=e=>{if(!down||(e&&e.pointerId!==down.id))return;if(!down.moved&&e&&e.type==='pointerup'&&e.pointerType==='mouse')burst=1;cover.classList.remove('grabbing');if(!fine)paT=0;down=null;};
+addEventListener('pointerup',up);addEventListener('pointercancel',e=>{if(down&&e.pointerId===down.id){cover.classList.remove('grabbing');if(!fine)paT=0;down=null;}});
 cover.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')paT=0;});
 /* Android tilt; iOS keeps the auto sway (no permission prompt) */
 if(!fine&&'DeviceOrientationEvent' in window&&typeof DeviceOrientationEvent.requestPermission!=='function'){

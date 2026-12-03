@@ -1142,9 +1142,13 @@ setTimeout(()=>document.documentElement.classList.add('played'),2400);
   return best;};
  const maxY=()=>document.documentElement.scrollHeight-innerHeight;
  const quiet=()=>performance.now()<(window._noSnap||0);
- const settle=()=>{if(anim||fingers||quiet()||performance.now()<cool||scrollY<=T()+2)return;const d=snapTarget();if(d!=null&&Math.abs(d)>2){const to=Math.min(Math.round(scrollY+d),maxY());if(Math.abs(to-scrollY)>2)glide(to,true);}};
+ let lastScT=0;addEventListener('scroll',()=>{lastScT=performance.now();},{passive:true});
+ const settle=()=>{if(performance.now()-lastScT<110){clearTimeout(st);st=setTimeout(settle,120);return;}if(anim||fingers||quiet()||performance.now()<cool||scrollY<=T()+2)return;const d=snapTarget();if(d!=null&&Math.abs(d)>2){const to=Math.min(Math.round(scrollY+d),maxY());if(Math.abs(to-scrollY)>2)glide(to,true);}};
  /* going down: the moment a section title passes the middle of the screen, take over and glide it to the top (manual input is held meanwhile) */
- let ck=0;const eager=()=>{ck=0;if(anim||dir<0||quiet()||performance.now()<cool||scrollY<=T()+2)return;const hb=document.querySelector('header').getBoundingClientRect().bottom,mid=(innerHeight-hb)*.5;let best=null;
+ /* on touch screens the browser's own momentum keeps running after the finger lifts and would fight a glide started mid-flight,
+    so there the snap waits until the page has fully stopped (settle) instead of taking over at the halfway line */
+ let lastIn='wheel';addEventListener('touchstart',()=>{lastIn='touch';},{passive:true});addEventListener('wheel',()=>{lastIn='wheel';},{passive:true});addEventListener('keydown',()=>{lastIn='key';});
+ let ck=0;const eager=()=>{ck=0;if(lastIn==='touch'||anim||dir<0||quiet()||performance.now()<cool||scrollY<=T()+2)return;const hb=document.querySelector('header').getBoundingClientRect().bottom,mid=(innerHeight-hb)*.5;let best=null;
   document.querySelectorAll('main > .band').forEach(sec=>{let el=sec,off=-2;if(sec.id==='works'&&innerWidth>1000&&typeof curPiece!=='undefined'&&curPiece&&$(curPiece)){el=$(curPiece);off=pieceGap();}const d=el.getBoundingClientRect().top-hb-off;if(d>2&&d<mid&&(best==null||d<best))best=d;});
   if(best==null)return;const to=Math.min(Math.round(scrollY+best),maxY());if(to-scrollY>2)glide(to,true);};
  addEventListener('scroll',()=>{if(!ck)ck=requestAnimationFrame(eager);},{passive:true});

@@ -521,7 +521,7 @@ header{background:var(--bg)!important;backdrop-filter:none!important;-webkit-bac
 @media(prefers-reduced-motion:reduce){.mtrack .tile{transform:none;opacity:1}}
 
 /* phones: native scroll snap to section titles (enabled by script as html.snap) */
-@media (hover:none) and (pointer:coarse){html.snap{scroll-snap-type:y proximity;scroll-padding-top:var(--hh,60px)}#hero{scroll-snap-align:start}.snapA{display:block;height:1px;margin-bottom:-1px;scroll-snap-align:start;pointer-events:none}}
+@media (hover:none) and (pointer:coarse){html.snap{scroll-snap-type:y proximity;scroll-padding-top:var(--hh,60px)}#hero{scroll-snap-align:start}.snapA{display:block;height:0;pointer-events:none}.snapA > i{display:none;height:1px;margin-bottom:-1px;scroll-snap-align:start}}
 
 @media(max-width:1000px){.ex .swnote{margin-top:calc(30px - clamp(32px,4.5vw,64px) - clamp(24px,4vw,56px));margin-bottom:calc(2px - clamp(24px,4vw,56px))}}
 .curr .unit td{font-weight:700;padding-top:18px}
@@ -561,18 +561,26 @@ header{background:var(--bg)!important;backdrop-filter:none!important;-webkit-bac
  const back=()=>{const w=Math.max((window._noSnap||0)-performance.now(),last+140-performance.now());if(w>0){tm=setTimeout(back,Math.min(w+20,600));return;}root.classList.add('snap');};
  const st=window.scrollTo.bind(window);window.scrollTo=function(){root.classList.remove('snap');clearTimeout(tm);tm=setTimeout(back,180);return st.apply(window,arguments);};
  /* small snap marks at each section top (a whole tall section is never pulled to, only its title line) */
- const marks=()=>{document.querySelectorAll('main > .band:not(#works)').forEach(b=>{let a=b.querySelector(':scope > .snapA');if(!a){a=document.createElement('span');a.className='snapA';a.setAttribute('aria-hidden','true');b.prepend(a);}
+ const marks=()=>{document.querySelectorAll('main > .band').forEach(b=>{let a=b.querySelector(':scope > .snapA');if(!a){a=document.createElement('span');a.className='snapA';a.setAttribute('aria-hidden','true');a.innerHTML='<i></i>';b.prepend(a);}
    a.style.scrollMarginTop=(a.getBoundingClientRect().top-b.getBoundingClientRect().top-2)+'px';});
-   /* works: a single mark (the section title mark was too close to it and the two fought); the open piece docks right under the sticky work menu, hiding the swipe note above it */
-   const pc=document.querySelector('.pieces.solo');if(pc){let a=pc.querySelector(':scope > .snapA');if(!a){a=document.createElement('span');a.className='snapA';a.setAttribute('aria-hidden','true');pc.prepend(a);}
+   /* works: a second mark so the open piece docks right under the sticky work menu (hiding the swipe note above it) */
+   const pc=document.querySelector('.pieces.solo');if(pc){let a=pc.querySelector(':scope > .snapA');if(!a){a=document.createElement('span');a.className='snapA';a.setAttribute('aria-hidden','true');a.innerHTML='<i></i>';pc.prepend(a);}
     const ix=document.getElementById('idx');const ih=ix&&getComputedStyle(ix).display==='flex'?ix.getBoundingClientRect().height:0;
     a.style.scrollMarginTop=(ih+(innerWidth>1000?28:Math.max(innerWidth*.05,16)))+'px';}};
  document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('.lang'))setTimeout(marks,300);});
  /* a mark only pulls while the page is heading down and the mark is still below the menu bar:
     once a title has docked (or been passed) it lets go, and it re-arms after scrolling back up past it */
- let py=scrollY,dir=1,rk=0;const arm=()=>{rk=0;const y=scrollY;if(Math.abs(y-py)>1)dir=y>py?1:-1;py=y;
+ let py=scrollY,dir=1,rk=0,hold=false;addEventListener('touchstart',()=>{hold=false;},{passive:true});
+ const arm=()=>{rk=0;const y=scrollY;if(Math.abs(y-py)>1)dir=y>py?1:-1;py=y;
    const hb=document.querySelector('header').getBoundingClientRect().bottom;
-   document.querySelectorAll('.snapA,#hero').forEach(m=>{const on=dir>0&&m.getBoundingClientRect().top-(parseFloat(m.style.scrollMarginTop)||0)>hb+4;const v=on?'start':'none';if(m.style.scrollSnapAlign!==v)m.style.scrollSnapAlign=v;});};
+   /* only the next mark below the menu is armed, so two marks close together (works title, then the open piece) never compete: dock on one, then the next */
+   const ms=[...document.querySelectorAll('.snapA,#hero')];const dd=m=>m.getBoundingClientRect().top-(parseFloat(m.style.scrollMarginTop)||0)-hb;
+   /* just docked: leave the marks as they are until the next touch, otherwise arming the next mark nearby makes the browser re-snap to it on its own */
+   if(ms.some(m=>Math.abs(dd(m))<=4)){if(!hold){hold=true;}return;}if(hold)return;
+   let next=null,best=1e9;
+   if(dir>0)ms.forEach(m=>{const d=dd(m);if(d>4&&d<best){best=d;next=m;}});
+   ms.forEach(m=>{const on=m===next;if(m.id==='hero'){const v=on?'start':'none';if(m.style.scrollSnapAlign!==v)m.style.scrollSnapAlign=v;return;}
+     const i=m.firstElementChild;if(!i)return;i.style.scrollMarginTop=m.style.scrollMarginTop;const v=on?'block':'none';if(i.style.display!==v)i.style.display=v;});};
  addEventListener('scroll',()=>{if(!rk)rk=requestAnimationFrame(arm);},{passive:true});
  addEventListener('load',()=>{marks();arm();clearTimeout(tm);tm=setTimeout(back,900);},{once:true});
  let rw=innerWidth;addEventListener('resize',()=>{if(innerWidth!==rw){rw=innerWidth;marks();}});})();

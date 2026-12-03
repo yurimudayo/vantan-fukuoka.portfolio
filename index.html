@@ -1033,7 +1033,7 @@ const split=el=>{if(!el||!el.textContent.trim()||el.querySelector('.kc'))return;
  el.innerHTML=t.split('\n').map(line=>[...line].map(c=>`<span class="kc" aria-hidden="true">${c===' '?'&nbsp;':c.replace(/&/g,'&amp;').replace(/</g,'&lt;')}</span>`).join('')).join('<br>');};
 let chs=[];const collect=()=>{[kk,...cover.querySelectorAll('.who > *')].forEach(split);chs=[...cover.querySelectorAll('.pw .ch, .kicker .kc, .who .kc')];};
 function textTex(force){collect();const r=cv.getBoundingClientRect();const rs=chs.map(s=>{const b=s.getBoundingClientRect();return [b.left-r.left,b.top-r.top,b.width,b.height,+getComputedStyle(s).opacity];});
- const sig=cv.width+'x'+cv.height+rs.map(a=>a.map(v=>v.toFixed(1)).join(',')).join(';');if(!force&&sig===tsig)return;tsig=sig;
+ const sig=cv.width+'x'+cv.height+rs.map(a=>a.map(v=>v.toFixed(1)).join(',')).join(';');if(!force&&sig===tsig)return;tsig=sig;txHot=Math.max(txHot,performance.now()+400);/* still changing (intro, fades): keep reading every frame */
  if(tcv.width!==cv.width||tcv.height!==cv.height){tcv.width=cv.width;tcv.height=cv.height;}
  tctx.setTransform(1,0,0,1,0,0);tctx.clearRect(0,0,tcv.width,tcv.height);tctx.setTransform(q,0,0,q,0,0);
  if(chs.length){tctx.textBaseline='alphabetic';for(const pass of [0,1]){tctx.globalCompositeOperation=pass?'lighter':'source-over';tctx.fillStyle=pass?'#f00':'#0f0';let lf='';

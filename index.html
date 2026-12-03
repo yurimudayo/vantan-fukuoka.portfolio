@@ -578,7 +578,7 @@ ja:{lang:"ja",cover:"XR・インタラクティブコンテンツ開発者\nUnre
  ltc:[["Learn","技術とトレンドを追い続け、新しいツールを自分から学ぶ"],["Think","身につけた技術をどんなコンテンツに広げられるか考える"],["Create","アイデアを実現できる形にし、完成度を高める"]],
  prof2:"研究テーマは教育用VRのUXデザインです。修士研究では、心肺蘇生（CPR）の手順を学ぶVRコンテンツを使い、学習につながる設計を検証しました。",
  histH:"学歴・経歴",skillsH:"スキル",skills:[["ゲームエンジン","Unreal Engine 5 (Blueprint, UMG, Sequencer)<br>Unity (C#)"],["3D・映像","Blender, Maya<br>After Effects, Premiere Pro<br>Photoshop"]],
- contactH:"お問い合わせ",contactP:"授業のご相談・面談のご連絡は、メールでお願いいたします。オンライン・対面どちらでも対応できます。",copy:"コピー",copied:"コピーしました",copyFail:"選択してコピーしてください",close:"閉じる",
+ contactH:"お問い合わせ",contactP:"作品についてのご質問や、より詳しい情報が必要な場合は、お気軽にメールでご連絡ください。",copy:"コピー",copied:"コピーしました",copyFail:"選択してコピーしてください",close:"閉じる",
  L:{period:"期間",place:"展示・発注元",team:"チーム",role:"担当",ov:"概要",did:"担当した内容",tech:"使用技術",hard:"工夫した点",res:"成果",use:"授業での活かし方"}},
 ko:{lang:"ko",cover:"XR·인터랙티브 콘텐츠 개발자\nUnreal Engine·Unity",nav:["프로필","스킬","작품","커리큘럼(안)","문의"],
  role:"Unreal Engine과 Unity로 게임과 체험형 콘텐츠를 개발합니다.",name:"오유림",tag:"",
@@ -600,7 +600,7 @@ ko:{lang:"ko",cover:"XR·인터랙티브 콘텐츠 개발자\nUnreal Engine·Uni
  ltc:[["Learn","기술과 트렌드를 꾸준히 따라가며 새로운 툴을 스스로 익힙니다"],["Think","익힌 기술을 어떤 콘텐츠로 넓힐 수 있을지 고민합니다"],["Create","아이디어를 실현 가능한 형태로 만들고 완성도를 높입니다"]],
  prof2:"연구 주제는 교육용 VR의 UX 디자인입니다. 석사 연구에서는 심폐소생술(CPR) 절차를 배우는 VR 콘텐츠로 학습 효과로 이어지는 설계를 검증했습니다.",
  histH:"학력·경력",skillsH:"스킬",skills:[["게임 엔진","Unreal Engine 5 (Blueprint, UMG, Sequencer)<br>Unity (C#)"],["3D·영상","Blender, Maya<br>After Effects, Premiere Pro<br>Photoshop"]],
- contactH:"문의",contactP:"수업 관련 상담이나 면담 연락은 메일로 부탁드립니다. 온라인과 대면 모두 가능합니다.",copy:"복사",copied:"복사했습니다",copyFail:"직접 선택해서 복사해 주세요",close:"닫기",
+ contactH:"문의",contactP:"작품에 대해 궁금한 점이나 더 구체적인 정보가 필요하시면 메일로 편하게 연락 주세요.",copy:"복사",copied:"복사했습니다",copyFail:"직접 선택해서 복사해 주세요",close:"닫기",
  L:{period:"기간",place:"전시·발주처",team:"팀",role:"담당",ov:"개요",did:"담당한 작업",tech:"사용 기술",hard:"어려웠던 점과 해결",res:"성과",use:"수업에서의 활용"}}};
 
 const W=[
@@ -817,7 +817,7 @@ const table=(rows,U)=>'<div class="scroll"><table><thead><tr><th>'+U.week+'</th>
 let curTab='UE';
 function render(){document.title=lang==='ko'?'오유림 포트폴리오｜XR·게임 개발 (Unreal Engine·Unity)':'オ・ユリム ポートフォリオ｜XR・ゲーム開発（Unreal Engine・Unity）';document.querySelectorAll('video.auto').forEach(v=>{io.unobserve(v);unload(v);});
  const U=UI[lang];document.documentElement.lang=lang;
- { const h=$('hdpdf');h.href=`downloads/OhYurim_Portfolio_${lang.toUpperCase()}.pdf?v=7`;h.setAttribute('aria-label',lang==='ko'?'포트폴리오 PDF 다운로드':'ポートフォリオPDFをダウンロード');h.title=h.getAttribute('aria-label'); }
+ { const h=$('hdpdf');h.href=`downloads/OhYurim_Portfolio_${lang.toUpperCase()}.pdf?v=8`;h.setAttribute('aria-label',lang==='ko'?'포트폴리오 PDF 다운로드':'ポートフォリオPDFをダウンロード');h.title=h.getAttribute('aria-label'); }
  document.querySelectorAll('.lang button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.l===lang)));
  $('logo').innerHTML=lang==='ja'?'オ・ユリム<span> / Oh Yurim</span>':'오유림<span> / Oh Yurim</span>';
  $('nav').innerHTML=['profile','skills','works','teaching','contact'].map((id,i)=>`<a href="#${id}">${U.nav[i]}</a>`).join('');
@@ -832,7 +832,7 @@ function render(){document.title=lang==='ko'?'오유림 포트폴리오｜XR·�
 <div class="curr"><div class="ctabs" role="tablist">${[["UE","Unreal Engine",U.currUE],["UN","Unity",U.currUN]].map(c=>`<button type="button" role="tab" data-c="${c[0]}" aria-selected="${curTab===c[0]}">${c[1]}<span>${c[2]}</span></button>`).join("")}</div><div class="cgrid">${[["UE","Unreal Engine",U.currUE],["UN","Unity",U.currUN]].map(c=>`<div class="cpanel" role="tabpanel" data-c="${c[0]}"${curTab===c[0]?"":" hidden"}><div class="cph"><b>${c[1]}</b><span>${c[2]}</span></div>${table(CUR[lang][c[0]],U)}</div>`).join("")}</div></div>`;
  $('profIn').innerHTML=`<div><h2 class="big">${U.profH}</h2><p>${U.prof1}</p></div><div><h3 class="l2">${U.histH}</h3><ol class="time">${HIST[lang].map(h=>`<li><span class="d">${h[0]}</span><span>${h[1]}</span></li>`).join('')}</ol></div>`;
  $('skillsIn').innerHTML=`<h2 class="big">${U.skillsH}</h2><p class="tlead">${U.skillsLead}</p><div class="teach">${U.teach.map(c=>`<div><h3 class="l2">${c[0]}</h3>${c[1].map(g=>(g[0]?`<h4>${g[0]}</h4>`:'')+`<ul>${g[1].map(x=>`<li>${x}</li>`).join('')}</ul>`).join('')}<p class="from">${U.fromL}${c[2]}</p></div>`).join('')}</div>`;
- $('contactIn').innerHTML=`<h2 class="big">${U.contactH}</h2><p class="clead">${U.contactP.split(/(?<=[。.])\s*/).filter(Boolean).map(t=>`<span class="sent">${t}</span>`).join(' ')}</p><div class="row"><a class="mail" href="mailto:yurimblossom@gmail.com">yurimblossom@gmail.com</a><button class="btn" id="copy" type="button">${U.copy}</button></div><div class="dl"><p class="dlh">${lang==='ko'?'포트폴리오 파일 다운로드':'ポートフォリオのダウンロード'}</p><div class="dlb">${[['pdf','PDF']].map(([x,n])=>`<a class="dlbtn" href="${x==='pptx'?'https://yurimudayo.github.io/Portfolio/':''}downloads/OhYurim_Portfolio_${lang.toUpperCase()}.${x}?v=7" download><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 19h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>${n}</span><small>7.6MB</small></a>`).join('')}</div></div>`;
+ $('contactIn').innerHTML=`<h2 class="big">${U.contactH}</h2><p class="clead">${U.contactP.split(/(?<=[。.])\s*/).filter(Boolean).map(t=>`<span class="sent">${t}</span>`).join(' ')}</p><div class="row"><a class="mail" href="mailto:yurimblossom@gmail.com">yurimblossom@gmail.com</a><button class="btn" id="copy" type="button">${U.copy}</button></div><div class="dl"><p class="dlh">${lang==='ko'?'포트폴리오 파일 다운로드':'ポートフォリオのダウンロード'}</p><div class="dlb">${[['pdf','PDF']].map(([x,n])=>`<a class="dlbtn" href="${x==='pptx'?'https://yurimudayo.github.io/Portfolio/':''}downloads/OhYurim_Portfolio_${lang.toUpperCase()}.${x}?v=8" download><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 19h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>${n}</span><small>7.6MB</small></a>`).join('')}</div></div>`;
  $('close').setAttribute('aria-label',U.close);$('fabMailT').textContent=U.btnContact;$('fabMail').setAttribute('aria-label',U.btnContact);$('fabTop').setAttribute('aria-label',lang==='ja'?'ページの先頭へ':'맨 위로');
  watchIdx();markReveal();bindScrub();solo(curPiece,0);setSide();
  document.querySelectorAll('video.auto').forEach(v=>io.observe(v));

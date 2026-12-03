@@ -22,7 +22,6 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preload" href="fonts/PretendardSite.woff" as="font" type="font/woff" crossorigin>
 <style>
-html.restoring body{opacity:0}body{transition:opacity .25s}
 @font-face{font-family:"Pretendard JP Variable";font-weight:45 920;font-style:normal;font-display:swap;src:url("fonts/PretendardSite.woff") format("woff-variations"),url("fonts/PretendardSite.woff") format("woff")}
 @font-face{font-family:"Pretendard Variable";font-weight:45 920;font-style:normal;font-display:swap;src:url("fonts/PretendardSite.woff") format("woff-variations"),url("fonts/PretendardSite.woff") format("woff")}
 
@@ -559,7 +558,7 @@ header{background:var(--bg)!important;backdrop-filter:none!important;-webkit-bac
 (function(){if(!matchMedia('(hover:none) and (pointer:coarse)').matches||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
  const root=document.documentElement;window._touchSnap=true;let tm=0,last=0;
  addEventListener('scroll',()=>{last=performance.now();},{passive:true});
- const back=()=>{if(performance.now()-last<140){tm=setTimeout(back,140);return;}root.classList.add('snap');};
+ const back=()=>{const w=Math.max((window._noSnap||0)-performance.now(),last+140-performance.now());if(w>0){tm=setTimeout(back,Math.min(w+20,600));return;}root.classList.add('snap');};
  const st=window.scrollTo.bind(window);window.scrollTo=function(){root.classList.remove('snap');clearTimeout(tm);tm=setTimeout(back,180);return st.apply(window,arguments);};
  /* small snap marks at each section top (a whole tall section is never pulled to, only its title line) */
  const marks=()=>{document.querySelectorAll('main > .band').forEach(b=>{let a=b.querySelector(':scope > .snapA');if(!a){a=document.createElement('span');a.className='snapA';a.setAttribute('aria-hidden','true');b.prepend(a);}
@@ -1190,14 +1189,15 @@ setTimeout(()=>document.documentElement.classList.add('played'),2400);
   let s=secs.find(x=>x.getBoundingClientRect().bottom>hb+1);if(!s||scrollY<4){sessionStorage.removeItem(K);return;}
   const el=s.id==='works'&&curPiece&&$(curPiece)?$(curPiece):s;
   sessionStorage.setItem(K,JSON.stringify({id:el.id,off:el.getBoundingClientRect().top-hb,piece:curPiece}));}catch(e){}};
- addEventListener('pagehide',save);
+ /* save while the page is settled (debounced), not at pagehide: some browsers already shift the layout while unloading */
+ let svT=0;addEventListener('scroll',()=>{clearTimeout(svT);svT=setTimeout(save,220);},{passive:true});addEventListener('resize',()=>{clearTimeout(svT);svT=setTimeout(save,400);});
  let p=null;try{p=JSON.parse(sessionStorage.getItem(K)||'null');}catch(e){}
- if(p){window._noSnap=performance.now()+2500;
-  /* keep the page hidden until the saved spot is reached, so a half-loaded (shorter) page never flashes its bottom first */
-  document.documentElement.classList.add('restoring');setTimeout(()=>document.documentElement.classList.remove('restoring'),2500);}
- const go=()=>{if(!p)return;if(p.piece&&$(p.piece)&&p.piece!==curPiece)solo(p.piece,0);const s=$(p.id);if(!s)return;const hb=document.querySelector('header').getBoundingClientRect().bottom;scrollTo({top:s.getBoundingClientRect().top+scrollY-hb-p.off,behavior:'instant'});};
+ if(p)window._noSnap=performance.now()+2500;
+ const go=()=>{if(!p)return;if(p.piece&&$(p.piece)&&p.piece!==curPiece)solo(p.piece,0);const s=$(p.id);if(!s)return;const hb=document.querySelector('header').getBoundingClientRect().bottom;const y=s.getBoundingClientRect().top+scrollY-hb-p.off;
+  if(y>document.documentElement.scrollHeight-innerHeight+1)return;/* page not tall enough yet: wait for the next pass instead of landing at the bottom */
+  if(Math.abs(y-scrollY)>1)scrollTo({top:y,behavior:'instant'});};
  try{go();}catch(e){}
- let done=0;const settle=()=>{setHH();soloFit();go();setTimeout(()=>{soloFit();go();requestAnimationFrame(()=>document.documentElement.classList.remove('restoring'));},700);};
+ let done=0;const settle=()=>{setHH();soloFit();go();setTimeout(()=>{soloFit();go();},700);};
  (document.fonts?document.fonts.ready:Promise.resolve()).then(()=>requestAnimationFrame(settle));addEventListener('load',()=>setTimeout(settle,50),{once:true});})();
 (function(){let st=null;const ok=t=>t.closest&&t.closest('.pieces.solo')&&!t.closest('.scr');
  document.addEventListener('touchstart',e=>{const t=e.target;if(!ok(t)||e.touches.length>1){st=null;return;}st={x:e.touches[0].clientX,y:e.touches[0].clientY,t:Date.now()};},{passive:true});

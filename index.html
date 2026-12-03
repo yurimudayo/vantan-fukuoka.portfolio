@@ -521,6 +521,9 @@ header{background:var(--bg)!important;backdrop-filter:none!important;-webkit-bac
 .mtrack .tile:hover img{transform:none}
 @media(prefers-reduced-motion:reduce){.mtrack .tile{transform:none;opacity:1}}
 
+/* phones: native scroll snap to section titles (enabled by script as html.snap) */
+@media (hover:none) and (pointer:coarse){html.snap{scroll-snap-type:y proximity;scroll-padding-top:var(--hh,60px)}#hero{scroll-snap-align:start}.snapA{display:block;height:1px;margin-bottom:-1px;scroll-snap-align:start;pointer-events:none}}
+
 @media(max-width:1000px){.ex .swnote{margin-top:calc(30px - clamp(32px,4.5vw,64px) - clamp(24px,4vw,56px));margin-bottom:calc(2px - clamp(24px,4vw,56px))}}
 .curr .unit td{font-weight:700;padding-top:18px}
 .tlead .more{display:inline;white-space:nowrap;min-height:0;padding:0;font-size:inherit;font-weight:600}
@@ -551,6 +554,18 @@ header{background:var(--bg)!important;backdrop-filter:none!important;-webkit-bac
 <footer><div class="in">© 2026 Oh Yurim</div></footer>
 <dialog id="dlg" aria-labelledby="dt"><div class="dlg"><button class="x" id="close">×</button><div id="dbody"></div></div></dialog>
 <script>
+/* phones: native CSS scroll snapping (it works with iOS momentum instead of fighting it).
+   Programmatic scrolls (cover glide, menu jumps, position restore) switch it off while they run, then it comes back once the page is still. */
+(function(){if(!matchMedia('(hover:none) and (pointer:coarse)').matches||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ const root=document.documentElement;window._touchSnap=true;let tm=0,last=0;
+ addEventListener('scroll',()=>{last=performance.now();},{passive:true});
+ const back=()=>{if(performance.now()-last<140){tm=setTimeout(back,140);return;}root.classList.add('snap');};
+ const st=window.scrollTo.bind(window);window.scrollTo=function(){root.classList.remove('snap');clearTimeout(tm);tm=setTimeout(back,180);return st.apply(window,arguments);};
+ /* small snap marks at each section top (a whole tall section is never pulled to, only its title line) */
+ const marks=()=>{document.querySelectorAll('main > .band').forEach(b=>{let a=b.querySelector(':scope > .snapA');if(!a){a=document.createElement('span');a.className='snapA';a.setAttribute('aria-hidden','true');b.prepend(a);}
+   a.style.scrollMarginTop=(a.getBoundingClientRect().top-b.getBoundingClientRect().top-2)+'px';});};
+ addEventListener('load',()=>{marks();clearTimeout(tm);tm=setTimeout(back,900);},{once:true});
+ let rw=innerWidth;addEventListener('resize',()=>{if(innerWidth!==rw){rw=innerWidth;marks();}});})();
 {
 const STILLS={"garden": [[1920, 1625], [1920, 1624], [1920, 1621]], "lantern": [[1920, 777], [1920, 780], [1920, 779], [1920, 780], [1920, 1440]], "smartcare": [[1920, 1206], [1912, 1072]], "cpr": [[1920, 1012], [1920, 1011], [1280, 670], [1280, 670]], "ar": [[1920, 1080], [1920, 905], [1920, 907], [1920, 903]], "iandai": [[1920, 1114], [1920, 1115], [1920, 1115]], "robot": [[1920, 1080]], "event1": [[1920, 935], [1920, 939], [854, 659]], "event2": [[1224, 688], [1416, 644], [1425, 805]]};
 /* captions for the photos in the detail view (separate from the video subtitles in CAPS) */
@@ -1143,12 +1158,12 @@ setTimeout(()=>document.documentElement.classList.add('played'),2400);
  const maxY=()=>document.documentElement.scrollHeight-innerHeight;
  const quiet=()=>performance.now()<(window._noSnap||0);
  let lastScT=0;addEventListener('scroll',()=>{lastScT=performance.now();},{passive:true});
- const settle=()=>{if(performance.now()-lastScT<110){clearTimeout(st);st=setTimeout(settle,120);return;}if(anim||fingers||quiet()||performance.now()<cool||scrollY<=T()+2)return;const d=snapTarget();if(d!=null&&Math.abs(d)>2){const to=Math.min(Math.round(scrollY+d),maxY());if(Math.abs(to-scrollY)>2)glide(to,true);}};
+ const settle=()=>{if(window._touchSnap)return;if(performance.now()-lastScT<110){clearTimeout(st);st=setTimeout(settle,120);return;}if(anim||fingers||quiet()||performance.now()<cool||scrollY<=T()+2)return;const d=snapTarget();if(d!=null&&Math.abs(d)>2){const to=Math.min(Math.round(scrollY+d),maxY());if(Math.abs(to-scrollY)>2)glide(to,true);}};
  /* going down: the moment a section title passes the middle of the screen, take over and glide it to the top (manual input is held meanwhile) */
  /* on touch screens the browser's own momentum keeps running after the finger lifts and would fight a glide started mid-flight,
     so there the snap waits until the page has fully stopped (settle) instead of taking over at the halfway line */
  let lastIn='wheel';addEventListener('touchstart',()=>{lastIn='touch';},{passive:true});addEventListener('wheel',()=>{lastIn='wheel';},{passive:true});addEventListener('keydown',()=>{lastIn='key';});
- let ck=0;const eager=()=>{ck=0;if(lastIn==='touch'||anim||dir<0||quiet()||performance.now()<cool||scrollY<=T()+2)return;const hb=document.querySelector('header').getBoundingClientRect().bottom,mid=(innerHeight-hb)*.5;let best=null;
+ let ck=0;const eager=()=>{ck=0;if(window._touchSnap||lastIn==='touch'||anim||dir<0||quiet()||performance.now()<cool||scrollY<=T()+2)return;const hb=document.querySelector('header').getBoundingClientRect().bottom,mid=(innerHeight-hb)*.5;let best=null;
   document.querySelectorAll('main > .band').forEach(sec=>{let el=sec,off=-2;if(sec.id==='works'&&innerWidth>1000&&typeof curPiece!=='undefined'&&curPiece&&$(curPiece)){el=$(curPiece);off=pieceGap();}const d=el.getBoundingClientRect().top-hb-off;if(d>2&&d<mid&&(best==null||d<best))best=d;});
   if(best==null)return;const to=Math.min(Math.round(scrollY+best),maxY());if(to-scrollY>2)glide(to,true);};
  addEventListener('scroll',()=>{if(!ck)ck=requestAnimationFrame(eager);},{passive:true});

@@ -562,7 +562,12 @@ header{background:var(--bg)!important;backdrop-filter:none!important;-webkit-bac
  const st=window.scrollTo.bind(window);window.scrollTo=function(){root.classList.remove('snap');clearTimeout(tm);tm=setTimeout(back,180);return st.apply(window,arguments);};
  /* small snap marks at each section top (a whole tall section is never pulled to, only its title line) */
  const marks=()=>{document.querySelectorAll('main > .band').forEach(b=>{let a=b.querySelector(':scope > .snapA');if(!a){a=document.createElement('span');a.className='snapA';a.setAttribute('aria-hidden','true');b.prepend(a);}
-   a.style.scrollMarginTop=(a.getBoundingClientRect().top-b.getBoundingClientRect().top-2)+'px';});};
+   a.style.scrollMarginTop=(a.getBoundingClientRect().top-b.getBoundingClientRect().top-2)+'px';});
+   /* works: a second mark so the open piece docks right under the sticky work menu (hiding the swipe note above it) */
+   const pc=document.querySelector('.pieces.solo');if(pc){let a=pc.querySelector(':scope > .snapA');if(!a){a=document.createElement('span');a.className='snapA';a.setAttribute('aria-hidden','true');pc.prepend(a);}
+    const ix=document.getElementById('idx');const ih=ix&&getComputedStyle(ix).display==='flex'?ix.getBoundingClientRect().height:0;
+    a.style.scrollMarginTop=(ih+(innerWidth>1000?28:Math.max(innerWidth*.05,16)))+'px';}};
+ document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('.lang'))setTimeout(marks,300);});
  /* a mark only pulls while the page is heading down and the mark is still below the menu bar:
     once a title has docked (or been passed) it lets go, and it re-arms after scrolling back up past it */
  let py=scrollY,dir=1,rk=0;const arm=()=>{rk=0;const y=scrollY;if(Math.abs(y-py)>1)dir=y>py?1:-1;py=y;

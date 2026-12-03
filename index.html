@@ -578,6 +578,8 @@ button,a,[role=button],.pager,.pager *,dialog .nav,dialog .nav *{touch-action:ma
  let py=scrollY,dir=1,rk=0,hold=false;addEventListener('touchstart',()=>{hold=false;},{passive:true});
  const arm=()=>{rk=0;const y=scrollY;if(Math.abs(y-py)>1)dir=y>py?1:-1;py=y;
    const hb=document.querySelector('header').getBoundingClientRect().bottom;
+   /* contact: dock at the very bottom of the page (footer in view) instead of on its title */
+   const cm=document.querySelector('#contact > .snapA');if(cm){const v=Math.floor(cm.getBoundingClientRect().top+scrollY-hb-(document.documentElement.scrollHeight-innerHeight))+'px';if(cm.style.scrollMarginTop!==v)cm.style.scrollMarginTop=v;}
    /* only the next mark below the menu is armed, so two marks close together (works title, then the open piece) never compete: dock on one, then the next */
    const ms=[...document.querySelectorAll('.snapA,#hero')];const dd=m=>m.getBoundingClientRect().top-(parseFloat(m.style.scrollMarginTop)||0)-hb;
    /* just docked: leave the marks as they are until the next touch, otherwise arming the next mark nearby makes the browser re-snap to it on its own */

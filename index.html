@@ -903,9 +903,22 @@ function soloStep(d){const ps=[...document.querySelectorAll('.pieces.solo .piece
 /* keep the shown work in view after switching: if its top has scrolled off (or sits low), bring it up under the sticky bars */
 function soloView(){const el=$(curPiece);if(!el)return;const r=el.getBoundingClientRect(),top=stTop();if(Math.abs(r.top-top-pieceGap())>6)goTo(el);}
 
+/* reading position that survives a re-render: the element under the top edge, found again by its place in the DOM (same structure in both languages) */
+function grabPos(){try{const hb=document.querySelector('header').getBoundingClientRect().bottom;if(scrollY<4)return null;const y=hb+6;
+ const spans=e=>{const r=e.getBoundingClientRect();return r.height>=8&&r.top<=y&&r.bottom>y&&getComputedStyle(e).position!=='sticky'&&getComputedStyle(e).position!=='fixed';};
+ const sec=[...document.querySelectorAll('main > section[id], .stage > section[id]')].filter(spans).pop();if(!sec)return null;/* sections can overlap by a few px: take the later one */
+ /* walk down through the children that cross the top line (in-flow ones only, so sticky side columns are skipped) */
+ let el=sec;const path=[];for(;;){const kids=[...el.children];const i=kids.findIndex(spans);if(i<0)break;path.push(i);el=kids[i];}
+ return {sec:sec.id,path,off:el.getBoundingClientRect().top-hb,piece:typeof curPiece!=='undefined'?curPiece:null};}catch(e){return null;}}
+function putPos(p){if(!p)return;try{const sec=document.getElementById(p.sec);if(!sec)return;let el=sec;for(const i of p.path){const c=el.children[i];if(!c)break;el=c;}
+ const hb=document.querySelector('header').getBoundingClientRect().bottom;const y=el.getBoundingClientRect().top+scrollY-hb-p.off;
+ if(Math.abs(y-scrollY)>1)scrollTo({top:y,behavior:'instant'});}catch(e){}}
 const rvMap=new Map();
 const rvIO=new IntersectionObserver(es=>es.forEach(e=>{const L=rvMap.get(e.target)||[];if(e.isIntersecting)L.forEach(x=>x.classList.add('rvin'));else if(e.boundingClientRect.top>0)L.forEach(x=>x.classList.remove('rvin'));}),{rootMargin:'0px 0px -6% 0px',threshold:0});
-function rvWatch(el){const t=el.matches('.big')?el.closest('section'):el.matches('.gh')?el.parentElement:el;if(!rvMap.has(t)){rvMap.set(t,[]);rvIO.observe(t);}rvMap.get(t).push(el);}
+function rvWatch(el){const t=el.matches('.big')?el.closest('section'):el.matches('.gh')?el.parentElement:el;if(!rvMap.has(t)){rvMap.set(t,[]);rvIO.observe(t);}
+ const L=rvMap.get(t);for(let i=L.length-1;i>=0;i--)if(!L[i].isConnected)L.splice(i,1);L.push(el);
+ /* re-rendered (language switch) inside a section that is already in view: the observer will not fire again, so show it now */
+ const r=t.getBoundingClientRect();if(r.top<innerHeight*.94&&r.bottom>0)el.classList.add('rvin');}
 function rvSweep(){document.querySelectorAll('.rv:not(.rvin)').forEach(el=>{const r=(el.matches('.big')?el.closest('section'):el.matches('.gh')?el.parentElement:el).getBoundingClientRect();if(r.top<innerHeight*.94&&r.bottom>0)el.classList.add('rvin');});}
 const RV=[['.big',0],['.tlead',0],['.swnote',0],['.mw-txt > *',1],['.teach > div',1],['.curr > *',1],['#profIn > div > p',0],['.time li',1],['.skills > div',1],['#contactIn > *',1]];
 function markReveal(){if(calm)return;rvMap.forEach((v,k)=>{if(!k.isConnected){rvIO.unobserve(k);rvMap.delete(k);}});document.documentElement.classList.add('rvon');RV.forEach(([sel,stag])=>{document.querySelectorAll(sel).forEach((el,i)=>{if(el.classList.contains('rv'))return;el.classList.add('rv');if(stag)el.style.setProperty('--i',Math.min(i,8));const r=el.getBoundingClientRect();if(r.bottom<0)el.classList.add('rvin');rvWatch(el);});});}
@@ -956,7 +969,7 @@ function open(id){const w=W.concat(WC).find(x=>x.id===id);if(!w)return;const d=w
  document.querySelectorAll('video.auto').forEach(v=>v.pause());body.parentElement.scrollTop=0;dlg.scrollTop=0;if(dlg.showModal)dlg.showModal();else dlg.setAttribute('open','');document.documentElement.classList.add('locked');capOn(body);}
 document.addEventListener('click',e=>{
  const ct=e.target.closest('.ctabs button');if(ct){curTab=ct.dataset.c;document.querySelectorAll('.ctabs button').forEach(b=>b.setAttribute('aria-selected',b===ct));document.querySelectorAll('.cpanel').forEach(p=>p.hidden=p.dataset.c!==curTab);return;}
- const lb=e.target.closest('.lang button');if(lb){lang=lb.dataset.l;try{localStorage.setItem('lang',lang);}catch(x){}hintDone=false;render();return;}
+ const lb=e.target.closest('.lang button');if(lb){const pos=grabPos();lang=lb.dataset.l;try{localStorage.setItem('lang',lang);}catch(x){}hintDone=false;window._noSnap=performance.now()+1200;render();putPos(pos);requestAnimationFrame(()=>putPos(pos));setTimeout(()=>putPos(pos),150);setTimeout(()=>putPos(pos),500);return;}
  const stp=e.target.closest('.pager [data-step]');if(stp){soloStep(+stp.dataset.step);return;}
  const go=e.target.closest('[data-go]');if(go){const el=$(go.dataset.go);if(!el)return;e.preventDefault();if(el.classList.contains('piece')&&el.closest('.pieces.solo')){const ps=[...document.querySelectorAll('.pieces.solo .piece')];const d=Math.sign(ps.indexOf(el)-ps.findIndex(p=>p.id===curPiece));solo(el.id,d);if(go.closest('#idx'))soloView();else goTo(el);}else goTo(el);if(go.classList.contains('tile')){el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),1600);}return;}
  const na=e.target.closest('a[href^="#"]');if(na){const id=na.getAttribute('href').slice(1);const el=id==='top'?null:$(id);e.preventDefault();if(el)goTo(el);else scrollTo({top:0,behavior:calm?'auto':'smooth'});na.blur();return;}

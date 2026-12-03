@@ -1114,9 +1114,10 @@ setTimeout(()=>document.documentElement.classList.add('played'),2400);
 (function(){if(calm)return;let x=null,from=0,to=0,t0=0,stepping=false,last=0,next=0,hold=false,vis=true;const D=700,GAP=1500,V=16;
  const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
  let GC=null,raf=0;const geo=()=>{if(GC&&GC.tr.isConnected&&!GC.dirty)return GC;const tr=document.querySelector('.mtrack'),m=tr&&tr.parentElement;if(!tr||!tr.firstElementChild)return null;const cw=tr.firstElementChild.offsetWidth,g=parseFloat(getComputedStyle(tr).columnGap)||12;return GC={tr,m,cw,p:cw+g,cx:m.clientWidth/2};};
- const wake=()=>{if(!raf){last=performance.now();raf=requestAnimationFrame(frame);}};
+ /* coming back into view (or first appearing): hold the centred card for a full beat before the next step */
+ const wake=()=>{if(!raf){const n=performance.now();last=n;if(!stepping)next=Math.max(next,n+GAP+600);raf=requestAnimationFrame(frame);}};
  function frame(now){raf=0;if(!vis||document.hidden)return;raf=requestAnimationFrame(frame);const G=geo();if(!G)return;const {tr,cw,p,cx}=G;
-  if(x==null||tr._fresh!==true){tr._fresh=true;const n=tr.children.length/2;x=cx-cw/2-n*p;from=to=x;stepping=false;next=now+1400;last=now;}
+  if(x==null||tr._fresh!==true){tr._fresh=true;const n=tr.children.length/2;x=cx-cw/2-n*p;from=to=x;stepping=false;next=now+GAP+600;last=now;}
   if(window._mqRealign&&window._mqRealign()){const ci=tr._ci!=null?tr._ci:Math.round((cx-cw/2-x)/p);x=cx-cw/2-ci*p;from=to=x;stepping=false;next=now+GAP;}
   const dt=Math.min(.05,(now-last)/1000);last=now;if(hold||!vis||document.hidden){next+=dt*1000;tr.style.transform=`translateX(${x}px)`;return;}
   if(stepping){const k=Math.min(1,(now-t0)/D);x=from+(to-from)*ease(k)-V*(now-t0)/1000*0;if(k>=1){stepping=false;next=now+GAP;}}
@@ -1127,7 +1128,7 @@ setTimeout(()=>document.documentElement.classList.add('played'),2400);
  wake();document.addEventListener('visibilitychange',()=>{if(!document.hidden)wake();});
  document.addEventListener('mouseover',e=>{hold=!!(e.target.closest&&e.target.closest('.marq'));});
  document.addEventListener('focusin',e=>{hold=!!(e.target.closest&&e.target.closest('.marq'));});
- const io=new IntersectionObserver(es=>es.forEach(q=>{vis=q.isIntersecting;if(vis)wake();}));const watch=()=>{const m=document.querySelector('.marq');if(m){io.disconnect();io.observe(m);}};watch();
+ const io=new IntersectionObserver(es=>es.forEach(q=>{vis=q.isIntersecting&&q.intersectionRatio>=.55;if(vis)wake();}),{threshold:[0,.55,1]});const watch=()=>{const m=document.querySelector('.marq');if(m){io.disconnect();io.observe(m);}};watch();
  document.querySelectorAll('.lang button').forEach(b=>b.addEventListener('click',()=>setTimeout(watch,0)));
  let lw=innerWidth,realign=false;addEventListener('resize',()=>{if(innerWidth!==lw){lw=innerWidth;realign=true;if(GC)GC.dirty=true;}});
  window._mqRealign=()=>realign&&(realign=false,true);})();

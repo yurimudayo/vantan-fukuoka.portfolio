@@ -579,6 +579,8 @@ header{background:var(--bg)!important;backdrop-filter:none!important;-webkit-bac
    if(ms.some(m=>Math.abs(dd(m))<=4)){if(!hold){hold=true;}return;}if(hold)return;
    let next=null,best=1e9;
    if(dir>0)ms.forEach(m=>{const d=dd(m);if(d>4&&d<best){best=d;next=m;}});
+   /* the open work (under the work-title menu) also catches the page on the way back up, so the works area behaves like one page */
+   else{const pm=document.querySelector('.pieces.solo > .snapA');if(pm){const d=dd(pm);if(d<-4&&!ms.some(m=>m!==pm&&dd(m)<-4&&dd(m)>d))next=pm;}}
    ms.forEach(m=>{const on=m===next;if(m.id==='hero'){const v=on?'start':'none';if(m.style.scrollSnapAlign!==v)m.style.scrollSnapAlign=v;return;}
      const i=m.firstElementChild;if(!i)return;i.style.scrollMarginTop=m.style.scrollMarginTop;const v=on?'block':'none';if(i.style.display!==v)i.style.display=v;});};
  addEventListener('scroll',()=>{if(!rk)rk=requestAnimationFrame(arm);},{passive:true});

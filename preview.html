@@ -1120,14 +1120,14 @@ function mat(){const cyw=Math.cos(yaw+ty),syw=Math.sin(yaw+ty),cp=Math.cos(pitch
 let txLast=0,txHot=performance.now()+4500;addEventListener('scroll',()=>{txHot=Math.max(txHot,performance.now()+250);},{passive:true});addEventListener('resize',()=>{txHot=performance.now()+600;});
 if(document.fonts)document.fonts.ready.then(()=>{txHot=performance.now()+600;});document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('.lang'))txHot=performance.now()+1500;});
 /* intro: the clay starts huge (filling the screen) and spins down to its size */
-let iT0=0,iD=0;const IZ=5;window._heroIntro=d=>{if(calm)return;iT0=performance.now();iD=d;start();};
+let iT0=0,iD=0;const IZ=5;window._heroIntro=d=>{d*=1.35;if(calm)return;iT0=performance.now();iD=d;start();};
 const introE=()=>{if(!iD)return 1;const k=Math.min(1,(performance.now()-iT0)/iD);if(k>=1)iD=0;return 1-Math.pow(1-k,3);};
 function draw(){const nw=performance.now();const ie=introE(),zS=S*(1+(IZ-1)*(1-ie));if(nw<txHot||nw-txLast>1000){txLast=nw;textTex();}gl.clear(gl.COLOR_BUFFER_BIT);
  gl.uniform2f(U.uRes,cv.width,cv.height);gl.uniform2f(U.uC,cx,cy);gl.uniform1f(U.uS,zS);gl.uniform1f(U.uT,t);gl.uniform1f(U.uBurst,burst);
  gl.uniform1f(U.uPa,pa);gl.uniform1f(U.uL2,fine?0:1);gl.uniform3f(U.uP,P[0],P[1],P[2]);gl.uniformMatrix3fv(U.uR,false,mat());
  if(fx){gl.uniform1f(U.uMode,1);gl.drawArrays(gl.TRIANGLES,0,3);fx.clearRect(0,0,cf.width,cf.height);fx.drawImage(cv,0,0);gl.clear(gl.COLOR_BUFFER_BIT);}
  gl.uniform1f(U.uMode,0);gl.drawArrays(gl.TRIANGLES,0,3);}
-function step(dt){t+=dt;if(iD){yaw+=dt*2.6*(1-introE());}
+function step(dt){t+=dt;if(iD){const k=Math.min(1,(performance.now()-iT0)/iD),r=(1-k)*(1-k);yaw+=dt*11*r;pitch+=dt*3.2*r*Math.cos(k*5);}
  if(!down){vy+=(.32-vy)*Math.min(1,dt*1.2);vp+=(0-vp)*Math.min(1,dt*2);pitch+=(-.25-pitch)*Math.min(1,dt*.8);}
  yaw+=vy*dt;pitch+=vp*dt;pitch=Math.max(-1.2,Math.min(1.2,pitch));
  if(!fine&&!tilt&&!down){ty=Math.sin(t*.5)*.35;tp=Math.cos(t*.37)*.18;}

@@ -548,11 +548,12 @@ html.peekv .stage .mw{transition:transform .7s cubic-bezier(.2,1.25,.35,1)}
 html.peekv.focus .stage .mw{transform:translateY(calc(var(--peek) + 180px));transition:transform .5s cubic-bezier(.4,0,.6,1)}html.peekv .cuez{min-height:0}html.peekv .cover::before{min-height:0}
 html.peekv .stage .mw{border-radius:calc((1 - var(--p,0)) * 26px) calc((1 - var(--p,0)) * 26px) 0 0;box-shadow:0 -14px 40px rgba(0,0,0,.14)}
 html.peekv .stage .mw::before{content:"";position:absolute;z-index:2;top:10px;left:50%;width:38px;height:5px;margin-left:-19px;border-radius:3px;background:var(--quiet);opacity:calc(.55 - var(--p,0) * 1.5);pointer-events:none}
-html.peekv .stage .mw.nudge{animation:nudge 1.9s cubic-bezier(.3,0,.3,1);z-index:60}
-#dimv{display:none}
-html.peekv #dimv{display:block;position:fixed;inset:0;z-index:55;background:rgba(20,20,16,.42);opacity:0;pointer-events:none;transition:opacity .35s}
-html.peekv.nudging #dimv{opacity:1}
-@keyframes nudge{0%,8%{transform:none}22%{transform:translateY(-78px)}34%{transform:translateY(8px)}42%{transform:translateY(0)}56%{transform:translateY(-40px)}66%{transform:translateY(4px)}74%,100%{transform:none}}
+html.peekv .stage .mw.nudge{animation:nudge .85s cubic-bezier(.25,.6,.35,1)}
+html.peekv .cover::after{content:"";position:absolute;left:0;right:0;top:calc(var(--hh,60px) * -1);bottom:0;z-index:5;background:rgb(20,20,16);opacity:0;pointer-events:none;transition:opacity .35s}
+html.peekv.nudging .cover::after{opacity:.42;transition:opacity .18s}
+html.peekv header{transition:transform .55s cubic-bezier(.2,.8,.2,1),opacity .45s,filter .35s}
+html.peekv.nudging header{filter:brightness(.58);transition:filter .18s}
+@keyframes nudge{0%{transform:none}15%{transform:translateY(-76px)}30%{transform:translateY(7px)}38%{transform:translateY(0)}52%{transform:translateY(-40px)}66%{transform:translateY(3px)}74%,100%{transform:none}}
 }
 @media (prefers-reduced-motion:reduce){html.peekv .stage .mw.nudge{animation:none}}
 
@@ -1243,9 +1244,8 @@ if(!document.documentElement.classList.contains('introtx'))setTimeout(()=>docume
     and if nobody moves on for a while it lifts twice to show that it can be pulled */
  if(pv){hero.addEventListener('click',e=>{if(scrollY<4&&!anim&&!(e.target.closest&&e.target.closest('a,button')))glide(T());});
   let lastT=performance.now(),shown=0;addEventListener('touchstart',()=>{lastT=performance.now();hero.classList.remove('nudge');root.classList.remove('nudging');},{passive:true});
-  const dm=document.createElement('div');dm.id='dimv';dm.setAttribute('aria-hidden','true');document.body.appendChild(dm);
   setInterval(()=>{const n=performance.now();if(scrollY>T()/2){shown=2;return;}if(shown>=2||scrollY>4||anim||document.hidden||root.classList.contains('focus')||n-lastT<(shown?10000:4000))return;
-   shown++;lastT=n;hero.classList.remove('nudge');void hero.offsetWidth;hero.classList.add('nudge');root.classList.add('nudging');clearTimeout(window._dimT);window._dimT=setTimeout(()=>root.classList.remove('nudging'),1500);},400);
+   shown++;lastT=n;hero.classList.remove('nudge');void hero.offsetWidth;hero.classList.add('nudge');root.classList.add('nudging');clearTimeout(window._dimT);window._dimT=setTimeout(()=>root.classList.remove('nudging'),1050);},400);
   hero.addEventListener('animationend',e=>{if(e.animationName==='nudge')hero.classList.remove('nudge');});
   /* focus: at first only the graphic shows (no header, no peeking page). a light tap, or 10s, brings them in */
   const cvr=$('cover');

@@ -3,6 +3,7 @@
 <head><meta name="robots" content="noindex">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script>(function(){var r=document.documentElement;if(!r.classList.contains('peekv')||!matchMedia('(hover:none) and (pointer:coarse)').matches||matchMedia('(prefers-reduced-motion: reduce)').matches)return;try{if(sessionStorage.getItem('v2pos'))return;}catch(e){}r.classList.add('focus','intro','introtx');})();</script>
 <title>オ・ユリム ポートフォリオ｜XR・ゲーム開発（Unreal Engine・Unity）</title>
 <meta name="description" content="Unreal Engine と Unity で、ゲームと体験型コンテンツを開発しています。展示・医療分野の XR / VR / AR 作品と、担当できる授業をまとめたポートフォリオです。">
 <meta property="og:type" content="website">
@@ -536,11 +537,15 @@ html,body{overscroll-behavior-y:none}
 html.peekv{--peek:clamp(86px,14svh,112px)}
 html.peekv .cover{min-height:calc(100svh - var(--hh,60px) - var(--peek))!important;touch-action:none}
 html.peekv #hero .mw-h.rv{opacity:1;transform:none;transition:none}html.peekv .cue{display:none}
+html.peekv .cover{overflow:visible}
+html.peekv #cv3d{top:calc(var(--hh,60px) * -1);height:calc(100% + var(--hh,60px) + var(--peek) + 120px)}
+html.peekv.intro #cv3d,html.peekv.intro .cover > *{opacity:0!important}
+html.peekv.introtx .anim,html.peekv.introtx .pw .ch{animation-play-state:paused!important}
 html.peekv .cover{padding-top:max(0px,calc(24px + var(--cvoff,0px)))!important}
 html.peekv header{transition:transform .55s cubic-bezier(.2,.8,.2,1),opacity .45s}
 html.peekv.focus header{transform:translateY(-100%);opacity:0;pointer-events:none}
 html.peekv .stage .mw{transition:transform .7s cubic-bezier(.2,1.25,.35,1)}
-html.peekv.focus .stage .mw{transform:translateY(calc(var(--peek) + 60px));transition:none}html.peekv .cuez{min-height:0}html.peekv .cover::before{min-height:0}
+html.peekv.focus .stage .mw{transform:translateY(calc(var(--peek) + 180px));transition:transform .5s cubic-bezier(.4,0,.6,1)}html.peekv .cuez{min-height:0}html.peekv .cover::before{min-height:0}
 html.peekv .stage .mw{border-radius:calc((1 - var(--p,0)) * 26px) calc((1 - var(--p,0)) * 26px) 0 0;box-shadow:0 -14px 40px rgba(0,0,0,.14)}
 html.peekv .stage .mw::before{content:"";position:absolute;z-index:2;top:10px;left:50%;width:38px;height:5px;margin-left:-19px;border-radius:3px;background:var(--quiet);opacity:calc(.55 - var(--p,0) * 1.5);pointer-events:none}
 html.peekv .stage .mw.nudge{animation:nudge 1.5s cubic-bezier(.3,0,.3,1)}
@@ -1114,12 +1119,15 @@ function mat(){const cyw=Math.cos(yaw+ty),syw=Math.sin(yaw+ty),cp=Math.cos(pitch
 /* the title texture only needs re-reading while the intro plays or right after scroll/resize; otherwise skip the per-character layout reads */
 let txLast=0,txHot=performance.now()+4500;addEventListener('scroll',()=>{txHot=Math.max(txHot,performance.now()+250);},{passive:true});addEventListener('resize',()=>{txHot=performance.now()+600;});
 if(document.fonts)document.fonts.ready.then(()=>{txHot=performance.now()+600;});document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('.lang'))txHot=performance.now()+1500;});
-function draw(){const nw=performance.now();if(nw<txHot||nw-txLast>1000){txLast=nw;textTex();}gl.clear(gl.COLOR_BUFFER_BIT);
- gl.uniform2f(U.uRes,cv.width,cv.height);gl.uniform2f(U.uC,cx,cy);gl.uniform1f(U.uS,S);gl.uniform1f(U.uT,t);gl.uniform1f(U.uBurst,burst);
+/* intro: the clay starts huge (filling the screen) and spins down to its size */
+let iT0=0,iD=0;const IZ=5;window._heroIntro=d=>{if(calm)return;iT0=performance.now();iD=d;start();};
+const introE=()=>{if(!iD)return 1;const k=Math.min(1,(performance.now()-iT0)/iD);if(k>=1)iD=0;return 1-Math.pow(1-k,3);};
+function draw(){const nw=performance.now();const ie=introE(),zS=S*(1+(IZ-1)*(1-ie));if(nw<txHot||nw-txLast>1000){txLast=nw;textTex();}gl.clear(gl.COLOR_BUFFER_BIT);
+ gl.uniform2f(U.uRes,cv.width,cv.height);gl.uniform2f(U.uC,cx,cy);gl.uniform1f(U.uS,zS);gl.uniform1f(U.uT,t);gl.uniform1f(U.uBurst,burst);
  gl.uniform1f(U.uPa,pa);gl.uniform1f(U.uL2,fine?0:1);gl.uniform3f(U.uP,P[0],P[1],P[2]);gl.uniformMatrix3fv(U.uR,false,mat());
  if(fx){gl.uniform1f(U.uMode,1);gl.drawArrays(gl.TRIANGLES,0,3);fx.clearRect(0,0,cf.width,cf.height);fx.drawImage(cv,0,0);gl.clear(gl.COLOR_BUFFER_BIT);}
  gl.uniform1f(U.uMode,0);gl.drawArrays(gl.TRIANGLES,0,3);}
-function step(dt){t+=dt;
+function step(dt){t+=dt;if(iD){yaw+=dt*2.6*(1-introE());}
  if(!down){vy+=(.32-vy)*Math.min(1,dt*1.2);vp+=(0-vp)*Math.min(1,dt*2);pitch+=(-.25-pitch)*Math.min(1,dt*.8);}
  yaw+=vy*dt;pitch+=vp*dt;pitch=Math.max(-1.2,Math.min(1.2,pitch));
  if(!fine&&!tilt&&!down){ty=Math.sin(t*.5)*.35;tp=Math.cos(t*.37)*.18;}
@@ -1166,7 +1174,7 @@ draw();
  const chk=()=>{tk=0;const r=w.getBoundingClientRect(),vh=innerHeight;const want=r.top<vh*.62&&r.bottom>vh*.4;if(want!==on){on=want;root.classList.toggle('cine',on);}};
  addEventListener('scroll',()=>{if(!tk)tk=requestAnimationFrame(chk);},{passive:true});addEventListener('resize',chk);chk();})();
 
-setTimeout(()=>document.documentElement.classList.add('played'),2400);
+if(!document.documentElement.classList.contains('introtx'))setTimeout(()=>document.documentElement.classList.add('played'),2400);
 /* card strip: flows left like water; every couple of seconds it springs forward so the next card lands in the centre, then keeps drifting */
 (function(){if(calm)return;let x=null,from=0,to=0,t0=0,stepping=false,last=0,next=0,hold=false,vis=true,drag=null,moved=false;const D=700,GAP=1500,V=16;
  const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
@@ -1242,11 +1250,18 @@ setTimeout(()=>document.documentElement.classList.add('played'),2400);
    dispatchEvent(new Event('resize'));};
   (document.fonts?document.fonts.ready:Promise.resolve()).then(()=>requestAnimationFrame(centre));addEventListener('load',()=>{setTimeout(centre,60);setTimeout(centre,800);});
   let fw=innerWidth;addEventListener('resize',e=>{if(e.isTrusted&&innerWidth!==fw){fw=innerWidth;root.style.setProperty('--cvoff','0px');requestAnimationFrame(centre);}});
-  let focus=scrollY<5;const unfocus=(why)=>{if(!focus)return;focus=false;root.classList.remove('focus');lastT=performance.now()+700;};
-  if(focus){root.classList.add('focus');setTimeout(()=>unfocus('t'),10000);
-   let td=null;cvr&&cvr.addEventListener('pointerdown',e=>{td={x:e.clientX,y:e.clientY,t:performance.now()};});
-   addEventListener('pointerup',e=>{if(!td)return;const q=td;td=null;if(performance.now()-q.t<300&&Math.hypot(e.clientX-q.x,e.clientY-q.y)<10)unfocus('tap');});
-   addEventListener('scroll',()=>{if(scrollY>8)unfocus('s');},{passive:true});}}
+  let focus=root.classList.contains('focus'),auto=0;const setF=v=>{if(focus===v)return;focus=v;root.classList.toggle('focus',v);if(!v)lastT=performance.now()+700;};
+  /* a light tap on the cover flips between graphic-only and header + peeking page; with no tap it opens by itself after 10s */
+  let td=null;cvr&&cvr.addEventListener('pointerdown',e=>{td={x:e.clientX,y:e.clientY,t:performance.now()};});
+  addEventListener('pointerup',e=>{if(!td)return;const q=td;td=null;if(scrollY<4&&performance.now()-q.t<300&&Math.hypot(e.clientX-q.x,e.clientY-q.y)<10){clearTimeout(auto);setF(!focus);}});
+  addEventListener('scroll',()=>{if(scrollY>8)setF(false);},{passive:true});
+  /* splash: nothing moves until the title is centred; then the clay starts filling the screen and spins down to size, and the text comes in after it */
+  const go=()=>{if(!root.classList.contains('intro'))return;centre();if(window._heroIntro)window._heroIntro(1700);
+   setTimeout(()=>root.classList.remove('intro'),120);
+   setTimeout(()=>{root.classList.remove('introtx');setTimeout(()=>root.classList.add('played'),2400);},1150);
+   auto=setTimeout(()=>setF(false),10000);};
+  if(root.classList.contains('intro')){(document.fonts?document.fonts.ready:Promise.resolve()).then(()=>requestAnimationFrame(go));setTimeout(go,1500);}
+  else if(focus)auto=setTimeout(()=>setF(false),10000);}
  addEventListener('touchmove',e=>{if(y0==null)return;if(window._heroSpin){return;}if(anim){e.preventDefault();return;}const dy=e.touches[0].clientY-y0;
   if((dy<0&&down())||(dy>0&&up()))e.preventDefault();},{passive:false});
  addEventListener('touchend',e=>{if(y0==null)return;const dy=e.changedTouches[0].clientY-y0;y0=null;if(window._heroSpin||Math.abs(dy)<24)return;

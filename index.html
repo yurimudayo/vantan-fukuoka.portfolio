@@ -528,6 +528,9 @@ button,a,[role=button],.pager,.pager *,dialog .nav,dialog .nav *{touch-action:ma
 
 #teachIn .tlead,#contactIn .clead{text-align:justify;max-width:none}html[lang=ko] #teachIn .tlead,html[lang=ko] #contactIn .clead{text-justify:inter-word;word-break:normal}
 
+.marq{touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}.marq:active{cursor:grabbing}.marq img{-webkit-user-drag:none}
+html,body{overscroll-behavior-y:none}
+
 @media(max-width:1000px){.ex .swnote{margin-top:calc(30px - clamp(32px,4.5vw,64px) - clamp(24px,4vw,56px));margin-bottom:calc(2px - clamp(24px,4vw,56px))}}
 .curr .unit td{font-weight:700;padding-top:18px}
 .tlead .more{display:inline;white-space:nowrap;min-height:0;padding:0;font-size:inherit;font-weight:600}
@@ -1148,7 +1151,7 @@ draw();
 
 setTimeout(()=>document.documentElement.classList.add('played'),2400);
 /* card strip: flows left like water; every couple of seconds it springs forward so the next card lands in the centre, then keeps drifting */
-(function(){if(calm)return;let x=null,from=0,to=0,t0=0,stepping=false,last=0,next=0,hold=false,vis=true;const D=700,GAP=1500,V=16;
+(function(){if(calm)return;let x=null,from=0,to=0,t0=0,stepping=false,last=0,next=0,hold=false,vis=true,drag=null,moved=false;const D=700,GAP=1500,V=16;
  const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
  let GC=null,raf=0;const geo=()=>{if(GC&&GC.tr.isConnected&&!GC.dirty)return GC;const tr=document.querySelector('.mtrack'),m=tr&&tr.parentElement;if(!tr||!tr.firstElementChild)return null;const cw=tr.firstElementChild.offsetWidth,g=parseFloat(getComputedStyle(tr).columnGap)||12;return GC={tr,m,cw,p:cw+g,cx:m.clientWidth/2};};
  /* coming back into view (or first appearing): hold the centred card for a full beat before the next step */
@@ -1156,12 +1159,27 @@ setTimeout(()=>document.documentElement.classList.add('played'),2400);
  function frame(now){raf=0;if(!vis||document.hidden)return;raf=requestAnimationFrame(frame);const G=geo();if(!G)return;const {tr,cw,p,cx}=G;
   if(x==null||tr._fresh!==true){tr._fresh=true;const n=tr.children.length/2;x=cx-cw/2-n*p;from=to=x;stepping=false;next=now+GAP+600;last=now;}
   if(window._mqRealign&&window._mqRealign()){const ci=tr._ci!=null?tr._ci:Math.round((cx-cw/2-x)/p);x=cx-cw/2-ci*p;from=to=x;stepping=false;next=now+GAP;}
-  const dt=Math.min(.05,(now-last)/1000);last=now;if(hold||!vis||document.hidden){next+=dt*1000;tr.style.transform=`translateX(${x}px)`;return;}
+  const dt=Math.min(.05,(now-last)/1000);last=now;if(drag){stepping=false;x=drag.x;next=now+GAP;}
+  else if((hold&&!stepping)||!vis||document.hidden){next+=dt*1000;tr.style.transform=`translateX(${x}px)`;return;}
   if(stepping){const k=Math.min(1,(now-t0)/D);x=from+(to-from)*ease(k)-V*(now-t0)/1000*0;if(k>=1){stepping=false;next=now+GAP;}}
   else{x-=V*dt;if(now>=next){const i=Math.floor((cx-cw/2-x)/p+1e-6)+1;from=x;to=cx-cw/2-i*p;t0=now;stepping=true;}}
-  while(x+p< -p){tr.appendChild(tr.firstElementChild);x+=p;from+=p;to+=p;tr._ci=null;}
+  while(x+p< -p){tr.appendChild(tr.firstElementChild);x+=p;from+=p;to+=p;tr._ci=null;if(drag)drag.x+=p,drag.x0+=p;}
+  while(x> -p){tr.prepend(tr.lastElementChild);x-=p;from-=p;to-=p;tr._ci=null;if(drag)drag.x-=p,drag.x0-=p;}
   tr.style.transform=`translateX(${x}px)`;
   const ci=Math.round((cx-cw/2-x)/p);if(tr._ci!==ci){tr._ci=ci;[...tr.children].forEach((c,j)=>c.classList.toggle('on',j===ci));}}
+ /* hand scrolling: drag the strip left/right (finger or mouse); on release it eases to the nearest card and the timed steps carry on */
+ const inM=e=>e.target.closest&&e.target.closest('.marq');
+ document.addEventListener('pointerdown',e=>{if(!inM(e)||x==null||(e.pointerType==='mouse'&&e.button!==0))return;drag={id:e.pointerId,sx:e.clientX,sy:e.clientY,x0:x,x:x,on:false,lt:e.timeStamp,lx:e.clientX,v:0};moved=false;});
+ document.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;const dx=e.clientX-drag.sx;
+  if(!drag.on){if(Math.abs(dx)<6)return;if(Math.abs(e.clientY-drag.sy)>Math.abs(dx)){drag=null;return;}drag.on=true;moved=true;wake();}
+  const dtm=e.timeStamp-drag.lt;if(dtm>0){drag.v=.8*((e.clientX-drag.lx)/dtm)+.2*drag.v;drag.lt=e.timeStamp;drag.lx=e.clientX;}
+  drag.x=drag.x0+dx;if(e.cancelable)e.preventDefault();});
+ const endDrag=e=>{if(!drag||e.pointerId!==drag.id)return;const d=drag;drag=null;if(!d.on)return;const G=geo();if(!G)return;const {cw,p,cx}=G;
+  const n=performance.now();const v=(n-d.lt>120)?0:d.v;/* px per ms; a quick flick carries a card or two further */
+  const proj=x+Math.max(-2,Math.min(2,v*250/p))*p;const i=Math.round((cx-cw/2-proj)/p);from=x;to=cx-cw/2-i*p;t0=n;stepping=true;last=n;wake();};
+ document.addEventListener('pointerup',endDrag);document.addEventListener('pointercancel',endDrag);
+ document.addEventListener('click',e=>{if(moved&&inM(e)){e.preventDefault();e.stopPropagation();moved=false;}},true);
+ document.addEventListener('dragstart',e=>{if(inM(e))e.preventDefault();});
  wake();document.addEventListener('visibilitychange',()=>{if(!document.hidden)wake();});
  document.addEventListener('mouseover',e=>{hold=!!(e.target.closest&&e.target.closest('.marq'));});
  document.addEventListener('focusin',e=>{hold=!!(e.target.closest&&e.target.closest('.marq'));});

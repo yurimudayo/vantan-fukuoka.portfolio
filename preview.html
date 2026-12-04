@@ -546,14 +546,14 @@ html.peekv header{transition:transform .55s cubic-bezier(.2,.8,.2,1),opacity .45
 html.peekv.focus header{transform:translateY(-100%);opacity:0;pointer-events:none}
 html.peekv .stage .mw{transition:transform .7s cubic-bezier(.2,1.25,.35,1)}
 html.peekv.focus .stage .mw{transform:translateY(calc(var(--peek) + 180px));transition:transform .5s cubic-bezier(.4,0,.6,1)}html.peekv .cuez{min-height:0}html.peekv .cover::before{min-height:0}
-html.peekv .stage .mw{border-radius:calc((1 - var(--p,0)) * 26px) calc((1 - var(--p,0)) * 26px) 0 0;box-shadow:0 -14px 40px rgba(0,0,0,.14)}
+html.peekv .stage .mw{border-radius:calc((1 - var(--p,0)) * 26px) calc((1 - var(--p,0)) * 26px) 0 0;box-shadow:0 -4px 16px rgba(0,0,0,.07)}
 html.peekv .stage .mw::before{content:"";position:absolute;z-index:2;top:10px;left:50%;width:38px;height:5px;margin-left:-19px;border-radius:3px;background:var(--quiet);opacity:calc(.55 - var(--p,0) * 1.5);pointer-events:none}
-html.peekv .stage .mw.nudge{animation:nudge .85s cubic-bezier(.25,.6,.35,1)}
-html.peekv .cover::after{content:"";position:absolute;left:0;right:0;top:calc(var(--hh,60px) * -1);bottom:0;z-index:5;background:rgb(20,20,16);opacity:0;pointer-events:none;transition:opacity .35s}
+html.peekv .stage .mw.nudge{animation:nudge 1.05s cubic-bezier(.25,.6,.35,1)}
+html.peekv .cover::after{content:"";position:absolute;left:0;right:0;top:calc(var(--hh,60px) * -1);bottom:calc((var(--peek) + 240px) * -1);z-index:5;background:rgb(20,20,16);opacity:0;pointer-events:none;transition:opacity .35s}
 html.peekv.nudging .cover::after{opacity:.42;transition:opacity .18s}
 html.peekv header{transition:transform .55s cubic-bezier(.2,.8,.2,1),opacity .45s,filter .35s}
 html.peekv.nudging header{filter:brightness(.58);transition:filter .18s}
-@keyframes nudge{0%{transform:none}15%{transform:translateY(-76px)}30%{transform:translateY(7px)}38%{transform:translateY(0)}52%{transform:translateY(-40px)}66%{transform:translateY(3px)}74%,100%{transform:none}}
+@keyframes nudge{0%{transform:none}17%{transform:translateY(-46px)}32%{transform:translateY(4px)}40%{transform:translateY(0)}55%{transform:translateY(-22px)}68%{transform:translateY(2px)}76%,100%{transform:none}}
 }
 @media (prefers-reduced-motion:reduce){html.peekv .stage .mw.nudge{animation:none}}
 
@@ -1021,7 +1021,7 @@ const gl=cv.getContext('webgl',{alpha:true,premultipliedAlpha:true,antialias:fal
 const fine=matchMedia('(hover:hover) and (pointer:fine)').matches;
 const VS='attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
 const FS=`precision highp float;
-uniform sampler2D uTx;uniform vec2 uRes,uC;uniform float uS,uT,uBurst,uPa,uMode,uL2,uShd;uniform vec3 uP;uniform mat3 uR;
+uniform sampler2D uTx;uniform vec2 uRes,uC;uniform float uS,uT,uBurst,uPa,uMode,uL2,uShd;uniform vec3 uSh;uniform vec3 uP;uniform mat3 uR;
 float smin(float a,float b,float k,out float h){h=clamp(.5+.5*(b-a)/k,0.,1.);return mix(b,a,h)-k*h*(1.-h);}
 float sminf(float a,float b,float k){float h;return smin(a,b,k,h);}
 float sdRB(vec3 p,vec3 b,float r){vec3 q=abs(p)-b;return length(max(q,0.))+min(max(q.x,max(q.y,q.z)),0.)-r;}
@@ -1058,7 +1058,7 @@ vec3 env(vec3 r){float y=r.y;
  return c;}
 void main(){vec2 p=(gl_FragCoord.xy-uC)/uS;
  vec3 ro=vec3(0.,0.,4.);vec3 rd=normalize(vec3(p,-4.));
- float sh=uShd*(1.-step(.5,uMode))*.05*exp(-(p.x*p.x/1.5+((p.y+1.62)/.17)*((p.y+1.62)/.17))*1.6);
+ vec2 sp0=vec2((p.x-uSh.x)/uSh.y,(p.y+1.62)/.17);float sh=uSh.z*(1.-step(.5,uMode))*.05*exp(-(sp0.x*sp0.x/1.5+sp0.y*sp0.y)*1.6);
  float b=dot(ro,rd),c=dot(ro,ro)-2.05*2.05,h=b*b-c;
  if(h<0.){gl_FragColor=vec4(0.,0.,0.,sh);return;}
  h=sqrt(h);float t=max(-b-h,0.),tE=-b+h;
@@ -1089,7 +1089,7 @@ const vs=sh(gl.VERTEX_SHADER,VS),fs=sh(gl.FRAGMENT_SHADER,FS);if(!vs||!fs)return
 const pr=gl.createProgram();gl.attachShader(pr,vs);gl.attachShader(pr,fs);gl.linkProgram(pr);if(!gl.getProgramParameter(pr,gl.LINK_STATUS))return;gl.useProgram(pr);
 const buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
 const la=gl.getAttribLocation(pr,'a');gl.enableVertexAttribArray(la);gl.vertexAttribPointer(la,2,gl.FLOAT,false,0,0);
-const U={};['uRes','uC','uS','uT','uBurst','uPa','uP','uR','uMode','uTx','uL2','uShd'].forEach(k=>U[k]=gl.getUniformLocation(pr,k));
+const U={};['uRes','uC','uS','uT','uBurst','uPa','uP','uR','uMode','uTx','uL2','uShd','uSh'].forEach(k=>U[k]=gl.getUniformLocation(pr,k));
 gl.clearColor(0,0,0,0);
 const tcv=document.createElement('canvas'),tctx=tcv.getContext('2d');const tex=gl.createTexture();gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,tex);
 gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
@@ -1128,7 +1128,9 @@ let iT0=0,iD=0;const IZ=5;window._heroIntro=d=>{d*=1.35;if(calm)return;iT0=perfo
 const introE=()=>{if(!iD)return 1;const k=Math.min(1,(performance.now()-iT0)/iD);if(k>=1)iD=0;return 1-Math.pow(1-k,3);};
 function draw(){const nw=performance.now();const ie=introE(),zS=S*(1+(IZ-1)*(1-ie));if(nw<txHot||nw-txLast>1000){txLast=nw;textTex();}gl.clear(gl.COLOR_BUFFER_BIT);
  gl.uniform2f(U.uRes,cv.width,cv.height);gl.uniform2f(U.uC,cx,cy);gl.uniform1f(U.uS,zS);gl.uniform1f(U.uT,t);gl.uniform1f(U.uBurst,burst);
- gl.uniform1f(U.uPa,pa);gl.uniform1f(U.uL2,fine?0:1);gl.uniform1f(U.uShd,(!fine&&document.documentElement.classList.contains('peekv'))?0:1);gl.uniform3f(U.uP,P[0],P[1],P[2]);gl.uniformMatrix3fv(U.uR,false,mat());
+ gl.uniform1f(U.uPa,pa);gl.uniform1f(U.uL2,fine?0:1);{/* ground shadow follows the form: its width tracks the cube's footprint as it turns, it slides with the sway, and it only fades in once the intro has landed */
+ const Y=yaw+ty,w=(Math.abs(Math.cos(Y))+Math.abs(Math.sin(Y)))/1.4142,xo=Math.sin(Y)*.12+(ty||0)*.25,al=(.75+.25*Math.cos(pitch+tp))*Math.pow(ie,4)*(1+.25*(w-.85));
+ gl.uniform3f(U.uSh,xo,.78+.42*w,(!fine&&document.documentElement.classList.contains('peekv'))?al*1.25:al);}gl.uniform3f(U.uP,P[0],P[1],P[2]);gl.uniformMatrix3fv(U.uR,false,mat());
  if(fx){gl.uniform1f(U.uMode,1);gl.drawArrays(gl.TRIANGLES,0,3);fx.clearRect(0,0,cf.width,cf.height);fx.drawImage(cv,0,0);gl.clear(gl.COLOR_BUFFER_BIT);}
  gl.uniform1f(U.uMode,0);gl.drawArrays(gl.TRIANGLES,0,3);}
 function step(dt){t+=dt;if(iD){const k=Math.min(1,(performance.now()-iT0)/iD),r=(1-k)*(1-k);yaw+=dt*11*r;pitch+=dt*3.2*r*Math.cos(k*5);}

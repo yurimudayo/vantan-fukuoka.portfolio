@@ -535,7 +535,12 @@ html,body{overscroll-behavior-y:none}
 @media (hover:none) and (pointer:coarse){
 html.peekv{--peek:clamp(86px,14svh,112px)}
 html.peekv .cover{min-height:calc(100svh - var(--hh,60px) - var(--peek))!important;touch-action:none}
-html.peekv #hero .mw-h.rv{opacity:1;transform:none;transition:none}html.peekv .cue{display:none}html.peekv .cuez{min-height:16px}
+html.peekv #hero .mw-h.rv{opacity:1;transform:none;transition:none}html.peekv .cue{display:none}
+html.peekv .cover{padding-top:max(0px,calc(24px + var(--cvoff,0px)))!important}
+html.peekv header{transition:transform .55s cubic-bezier(.2,.8,.2,1),opacity .45s}
+html.peekv.focus header{transform:translateY(-100%);opacity:0;pointer-events:none}
+html.peekv .stage .mw{transition:transform .7s cubic-bezier(.2,1.25,.35,1)}
+html.peekv.focus .stage .mw{transform:translateY(calc(var(--peek) + 60px));transition:none}html.peekv .cuez{min-height:0}html.peekv .cover::before{min-height:0}
 html.peekv .stage .mw{border-radius:calc((1 - var(--p,0)) * 26px) calc((1 - var(--p,0)) * 26px) 0 0;box-shadow:0 -14px 40px rgba(0,0,0,.14)}
 html.peekv .stage .mw::before{content:"";position:absolute;z-index:2;top:10px;left:50%;width:38px;height:5px;margin-left:-19px;border-radius:3px;background:var(--quiet);opacity:calc(.55 - var(--p,0) * 1.5);pointer-events:none}
 html.peekv .stage .mw.nudge{animation:nudge 1.5s cubic-bezier(.3,0,.3,1)}
@@ -1227,9 +1232,21 @@ setTimeout(()=>document.documentElement.classList.add('played'),2400);
     and if nobody moves on for a while it lifts twice to show that it can be pulled */
  if(pv){hero.addEventListener('click',e=>{if(scrollY<4&&!anim&&!(e.target.closest&&e.target.closest('a,button')))glide(T());});
   let lastT=performance.now(),shown=0;addEventListener('touchstart',()=>{lastT=performance.now();hero.classList.remove('nudge');},{passive:true});
-  setInterval(()=>{const n=performance.now();if(scrollY>T()/2){shown=2;return;}if(shown>=2||scrollY>4||anim||document.hidden||n-lastT<(shown?10000:4000))return;
+  setInterval(()=>{const n=performance.now();if(scrollY>T()/2){shown=2;return;}if(shown>=2||scrollY>4||anim||document.hidden||root.classList.contains('focus')||n-lastT<(shown?10000:4000))return;
    shown++;lastT=n;hero.classList.remove('nudge');void hero.offsetWidth;hero.classList.add('nudge');},400);
-  hero.addEventListener('animationend',e=>{if(e.animationName==='nudge')hero.classList.remove('nudge');});}
+  hero.addEventListener('animationend',e=>{if(e.animationName==='nudge')hero.classList.remove('nudge');});
+  /* focus: at first only the graphic shows (no header, no peeking page). a light tap, or 10s, brings them in */
+  const cvr=$('cover');
+  const centre=()=>{if(!cvr)return;const pw=cvr.querySelector('.pw');if(!pw)return;let off=parseFloat(root.style.getPropertyValue('--cvoff'))||0;
+   for(let k=0;k<3;k++){const w=pw.getBoundingClientRect();off=Math.max(-24,off+(innerHeight/2-(w.top+w.bottom)/2)*2);root.style.setProperty('--cvoff',off.toFixed(1)+'px');}
+   dispatchEvent(new Event('resize'));};
+  (document.fonts?document.fonts.ready:Promise.resolve()).then(()=>requestAnimationFrame(centre));addEventListener('load',()=>{setTimeout(centre,60);setTimeout(centre,800);});
+  let fw=innerWidth;addEventListener('resize',e=>{if(e.isTrusted&&innerWidth!==fw){fw=innerWidth;root.style.setProperty('--cvoff','0px');requestAnimationFrame(centre);}});
+  let focus=scrollY<5;const unfocus=(why)=>{if(!focus)return;focus=false;root.classList.remove('focus');lastT=performance.now()+700;};
+  if(focus){root.classList.add('focus');setTimeout(()=>unfocus('t'),10000);
+   let td=null;cvr&&cvr.addEventListener('pointerdown',e=>{td={x:e.clientX,y:e.clientY,t:performance.now()};});
+   addEventListener('pointerup',e=>{if(!td)return;const q=td;td=null;if(performance.now()-q.t<300&&Math.hypot(e.clientX-q.x,e.clientY-q.y)<10)unfocus('tap');});
+   addEventListener('scroll',()=>{if(scrollY>8)unfocus('s');},{passive:true});}}
  addEventListener('touchmove',e=>{if(y0==null)return;if(window._heroSpin){return;}if(anim){e.preventDefault();return;}const dy=e.touches[0].clientY-y0;
   if((dy<0&&down())||(dy>0&&up()))e.preventDefault();},{passive:false});
  addEventListener('touchend',e=>{if(y0==null)return;const dy=e.changedTouches[0].clientY-y0;y0=null;if(window._heroSpin||Math.abs(dy)<24)return;

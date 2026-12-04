@@ -1194,6 +1194,10 @@ setTimeout(()=>document.documentElement.classList.add('played'),2400);
  let gid=0,soft=false;function stop(){if(anim&&soft){gid++;anim=false;soft=false;cool=0;root.style.scrollBehavior='';}}
  const easeOut=t=>1-Math.pow(1-t,3);
  function glide(to,isSoft){if(anim)return;anim=true;soft=!!isSoft;const id=++gid,E=isSoft?easeOut:ease;let from=null,d=0,t0=0,D=0;root.style.scrollBehavior='auto';
+  /* phones: let the browser run the glide itself (compositor-driven native smooth scroll stays fluid even while the page is busy) */
+  if(window._touchSnap&&!isSoft){let lastY=scrollY,still=0,t1=performance.now();const fin=()=>{if(id!==gid)return;gid++;anim=false;soft=false;cool=performance.now()+650;root.style.scrollBehavior='';};
+   scrollTo({top:to,behavior:'smooth'});
+   const w=now=>{if(id!==gid)return;const y=scrollY;if(Math.abs(y-to)<1.5){fin();return;}if(Math.abs(y-lastY)<.5){if(++still>12&&now-t1>250){fin();return;}}else still=0;lastY=y;if(now-t1>2000){fin();return;}requestAnimationFrame(w);};requestAnimationFrame(w);return;}
   /* start from wherever the page really is on the first frame, so a scroll still in flight is not pulled back; soft snaps also start moving at once and only slow down at the end */
   const f=now=>{if(id!==gid)return;if(from==null){from=scrollY;d=to-from;t0=now;D=isSoft?Math.min(650,Math.max(380,Math.abs(d)*1.1)):Math.min(1100,Math.max(600,Math.abs(d)*.9));}const k=D?Math.min(1,(now-t0)/D):1;scrollTo(0,Math.round(from+d*E(k)));if(k<1)requestAnimationFrame(f);else{if(soft)holdTil=performance.now()+450;anim=false;soft=false;cool=performance.now()+650;root.style.scrollBehavior='';}};requestAnimationFrame(f);}
  /* while an automatic glide runs it has priority: user scroll input is held until it lands */

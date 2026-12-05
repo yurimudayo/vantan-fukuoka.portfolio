@@ -559,6 +559,13 @@ html.peekv.nudging header{filter:brightness(.76);transition:filter .18s}
 html.peekv.intro .stage .mw{transition:none!important}
 html.peekv.intro #fab,html.peekv.focus #fab{opacity:0!important;visibility:hidden!important;transition:none!important}
 
+/* cover: kicker sits on the title; name row (local | Latin) and the role as two blocks */
+.cover > .word{margin-top:2px!important;padding-top:0!important}.cover > .kicker{margin-bottom:0!important}
+.who{gap:0!important}.who .nmrow{display:flex;align-items:center;justify-content:center;gap:12px}
+.who .nmrow > i{display:block;width:1px;height:.95em;background:var(--quiet);opacity:.6}
+.who .nmrow > span{font-size:clamp(18px,2vw,22px);letter-spacing:.02em;color:var(--ink);font-weight:500}
+.who > small{margin-top:18px!important;line-height:1.5!important}
+
 @media(max-width:1000px){.ex .swnote{margin-top:calc(30px - clamp(32px,4.5vw,64px) - clamp(24px,4vw,56px));margin-bottom:calc(2px - clamp(24px,4vw,56px))}}
 .curr .unit td{font-weight:700;padding-top:18px}
 .tlead .more{display:inline;white-space:nowrap;min-height:0;padding:0;font-size:inherit;font-weight:600}
@@ -574,7 +581,7 @@ html.peekv.intro #fab,html.peekv.focus #fab{opacity:0!important;visibility:hidde
 <p class="kicker anim" style="--d:.15s">PLAY · BUILD · TEACH</p>
 <div class="word"><h1 class="pw" aria-label="Portfolio"><span class="ch" style="--d:0.35s">P</span><span class="ch" style="--d:0.42s">o</span><span class="ch" style="--d:0.49s">r</span><span class="ch" style="--d:0.56s">t</span><span class="ch" style="--d:0.63s">f</span><span class="ch" style="--d:0.70s">o</span><span class="ch" style="--d:0.77s">l</span><span class="ch" style="--d:0.84s">i</span><span class="ch" style="--d:0.91s">o</span></h1>
 <svg class="frame" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path d="M1 8V1H12 M88 1H99V8 M99 32V39H88 M12 39H1V32" pathLength="1"/><rect x="0.5" y="0.5" width="99" height="39" pathLength="1"/></svg></div>
-<div class="who anim" style="--d:1.2s"><b id="cvName"></b><span>Oh Yurim</span><small id="cvRole"></small></div>
+<div class="who anim" style="--d:1.2s"><div class="nmrow"><b id="cvName"></b><i aria-hidden="true"></i><span>Oh Yurim</span></div><small id="cvRole"></small></div>
 <div class="cuez"><a class="cue anim" style="--d:1.45s" href="#hero" aria-label="scroll"><span></span><i class="hand"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V11m0-1.5a1.5 1.5 0 0 1 3 0V11m0-.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-1a6 6 0 0 1-4.6-2.1L4 15.6a1.5 1.5 0 0 1 2.2-2l2.8 2.4"/></svg></i></a></div>
 </section>
 <section class="mw" id="hero"></section>
@@ -1072,12 +1079,12 @@ void main(){vec2 p=(gl_FragCoord.xy-uC)/uS;
  float fr=pow(1.-max(dot(n,v),0.),4.);
  float ao=clamp(map(q+n*.25).x/.25,0.,1.);
  vec3 Lm=normalize(vec3(.45,.8,.55));float ld=dot(n,Lm);float wd=max(ld*.5+.5,0.);float amb=mix(.86,1.,n.y*.5+.5);
- float sp=pow(max(dot(r,Lm),0.),10.)*.05*(1.-uLit);
- vec3 base=mix(mix(vec3(.925,.925,.896),vec3(.982,.982,.968),smoothstep(.3,.7,mm.z)),mix(vec3(.95,.95,.925),vec3(.995,.995,.982),smoothstep(.3,.7,mm.z)),uLit);
- vec3 ch=base*mix((.68*amb+.42*wd*wd)*(.66+.34*ao),(.8*amb+.24*wd)*(.84+.16*ao),uLit)+sp;
+ float sp=0.;
+ vec3 base=mix(vec3(.95,.95,.925),vec3(.995,.995,.982),smoothstep(.3,.7,mm.z));
+ vec3 ch=base*(.8*amb+.24*wd)*(.84+.16*ao)+sp;
  ch=mix(ch,ch*vec3(.975,.975,.955),smoothstep(.2,-.3,ld));
  vec3 L=normalize(vec3(.45,.8,.55));float df=max(dot(n,L),0.);
- vec3 lm=mix(vec3(.85,.96,.3)*(.56*amb+.5*wd*wd)*(.7+.3*ao),vec3(.86,.96,.4)*(.74*amb+.3*wd)*(.86+.14*ao),uLit)+sp;
+ vec3 lm=vec3(.86,.96,.4)*(.74*amb+.3*wd)*(.86+.14*ao)+sp;
  vec3 col=mix(ch,lm,smoothstep(.4,.6,mm.y));
  vec4 tx=texture2D(uTx,gl_FragCoord.xy/uRes);float tA=clamp(tx.r,0.,1.),tB=clamp(tx.g,0.,1.);
  float lmw=smoothstep(.4,.6,mm.y);
@@ -1099,7 +1106,7 @@ gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);gl.pixelStorei(gl.UNPACK_PREMULTIPLY
 let tsig='';const kk=cover.querySelector('.kicker');
 const split=el=>{if(!el||!el.textContent.trim()||el.querySelector('.kc'))return;const t=el.textContent;el.setAttribute('aria-label',t.replace(/\n/g,' '));
  el.innerHTML=t.split('\n').map(line=>[...line].map(c=>`<span class="kc" aria-hidden="true">${c===' '?'&nbsp;':c.replace(/&/g,'&amp;').replace(/</g,'&lt;')}</span>`).join('')).join('<br>');};
-let chs=[];const collect=()=>{[kk,...cover.querySelectorAll('.who > *')].forEach(split);chs=[...cover.querySelectorAll('.pw .ch, .kicker .kc, .who .kc')];};
+let chs=[];const collect=()=>{[kk,...cover.querySelectorAll('.who > *:not(.nmrow), .who .nmrow > b, .who .nmrow > span')].forEach(split);chs=[...cover.querySelectorAll('.pw .ch, .kicker .kc, .who .kc')];};
 function textTex(force){collect();const r=cv.getBoundingClientRect();const rs=chs.map(s=>{const b=s.getBoundingClientRect();return [b.left-r.left,b.top-r.top,b.width,b.height,+getComputedStyle(s).opacity];});
  const sig=cv.width+'x'+cv.height+rs.map(a=>a.map(v=>v.toFixed(1)).join(',')).join(';');if(!force&&sig===tsig)return;tsig=sig;txHot=Math.max(txHot,performance.now()+400);/* still changing (intro, fades): keep reading every frame */
  if(tcv.width!==cv.width||tcv.height!==cv.height){tcv.width=cv.width;tcv.height=cv.height;}

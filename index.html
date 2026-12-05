@@ -561,8 +561,8 @@ html.focus .stage .mw{transform:translateY(calc(var(--peek) + 100lvh - 100svh + 
 
 /* cover: kicker sits on the title; name row (local | Latin) and the role as two blocks */
 .cover > .word{margin-top:2px!important;padding-top:0!important}.cover > .kicker{margin-bottom:0!important}
-.who{gap:0!important}.who .nmrow{display:flex;align-items:center;justify-content:center;gap:12px}
-.who .nmrow > i{display:block;width:1px;height:.95em;background:var(--quiet);opacity:.6}
+.who{gap:0!important}.who .nmrow{display:flex;align-items:center;justify-content:center;gap:12px}.who .nmrow > *{line-height:1.2}
+.who .nmrow > i{display:block;font-style:normal;font-weight:300;font-size:clamp(18px,2vw,22px);line-height:1.2;color:var(--quiet);opacity:.75}
 .who .nmrow > span{font-size:clamp(18px,2vw,22px);letter-spacing:.02em;color:var(--ink);font-weight:500}
 .who > small{margin-top:18px!important;line-height:1.5!important}
 /* profile: narrow text column, history column starts level with the first line of the text (see alignProf) */
@@ -573,11 +573,22 @@ html.focus .stage .mw{transform:translateY(calc(var(--peek) + 100lvh - 100svh + 
 #profIn h3.l2{margin-bottom:0!important}
 #skillsIn .sklead{max-width:none}
 /* type scale: one size per level across sections
-   section title .big · subheading (.l2, curriculum card titles) · lead (profile text, .tlead, .clead) · body (lists, work text) · label (h4, meta, captions) */
-#profIn > div > p,.tlead,.clead{font-size:clamp(17px,1.65vw,20px)!important;line-height:1.85!important}
+   section title .big · subheading (.l2, curriculum card titles) · body (profile text, leads, lists, work text: one setting) · label (h4, meta, captions) */
+#profIn > div > p,.tlead,.clead,.teach li,#profIn ol.time li > span:last-child,.plabel p:not(.meta):not(.tech){font-size:16px!important;font-weight:400!important;line-height:1.8!important;letter-spacing:normal!important;color:var(--ink)}
 .cph b{font-size:clamp(20px,2vw,26px);letter-spacing:-.02em;line-height:1.3}
 .plabel p:not(.meta):not(.tech){font-size:16px}
 #teachIn .tl1{margin-bottom:.9em!important}#teachIn .lnote{text-align:justify;max-width:none}
+/* sheet handle in the accent colour (it is the thing to pull) */
+@media (hover:none) and (pointer:coarse) and (max-width:900px){html .stage .mw::before{background:var(--acc);opacity:calc(.9 - var(--p,0) * 2)}}
+/* work videos: a light veil with the scrub hint until the first scrub */
+.vgate{position:absolute;inset:0;z-index:4;display:grid;place-items:center;padding:16px;background:rgba(10,10,8,.42);pointer-events:none;transition:opacity .4s}
+.vgate.off,.scr.sc .vgate{opacity:0}
+.vgnote{display:flex;align-items:center;gap:12px;max-width:min(92%,560px);margin:0;padding:12px 18px 12px 12px;font-size:15px;font-weight:600;line-height:1.5;color:var(--acc);background:rgba(18,18,14,.82);border:1px solid color-mix(in srgb,var(--acc) 55%,transparent);border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.vgnote .ic{display:grid;place-items:center;width:34px;height:34px;flex:none;border-radius:50%;background:var(--acc);color:var(--onacc,#111)}
+.vgnote svg{width:20px;height:20px;animation:swhand 1.1s ease-in-out infinite}
+@media (max-width:600px){.vgnote{font-size:13px;padding:10px 14px 10px 10px;gap:10px}.vgnote .ic{width:28px;height:28px}.vgnote svg{width:17px;height:17px}}
+/* PC: works is one page; the side menu switches works, so no previous/next buttons */
+@media not all and (hover:none) and (pointer:coarse) and (max-width:900px){.pieces.solo .pager{display:none!important}}
 
 @media(max-width:1000px){.ex .swnote{margin-top:calc(30px - clamp(32px,4.5vw,64px) - clamp(24px,4vw,56px));margin-bottom:calc(2px - clamp(24px,4vw,56px))}}
 .curr .unit td{font-weight:700;padding-top:18px}
@@ -594,7 +605,7 @@ html.focus .stage .mw{transform:translateY(calc(var(--peek) + 100lvh - 100svh + 
 <p class="kicker anim" style="--d:.15s">PLAY · BUILD · TEACH</p>
 <div class="word"><h1 class="pw" aria-label="Portfolio"><span class="ch" style="--d:0.35s">P</span><span class="ch" style="--d:0.42s">o</span><span class="ch" style="--d:0.49s">r</span><span class="ch" style="--d:0.56s">t</span><span class="ch" style="--d:0.63s">f</span><span class="ch" style="--d:0.70s">o</span><span class="ch" style="--d:0.77s">l</span><span class="ch" style="--d:0.84s">i</span><span class="ch" style="--d:0.91s">o</span></h1>
 <svg class="frame" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path d="M1 8V1H12 M88 1H99V8 M99 32V39H88 M12 39H1V32" pathLength="1"/><rect x="0.5" y="0.5" width="99" height="39" pathLength="1"/></svg></div>
-<div class="who anim" style="--d:1.2s"><div class="nmrow"><b id="cvName"></b><i aria-hidden="true"></i><span>Oh Yurim</span></div><small id="cvRole"></small></div>
+<div class="who anim" style="--d:1.2s"><div class="nmrow"><b id="cvName"></b><i aria-hidden="true">|</i><span>Oh Yurim</span></div><small id="cvRole"></small></div>
 <div class="cuez"><a class="cue" href="#hero" aria-label="scroll"><b>SCROLL</b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></a></div>
 </section>
 <section class="mw" id="hero"></section>
@@ -619,10 +630,7 @@ html.focus .stage .mw{transform:translateY(calc(var(--peek) + 100lvh - 100svh + 
  /* small snap marks at each section top (a whole tall section is never pulled to, only its title line) */
  const marks=()=>{document.querySelectorAll('main > .band').forEach(b=>{let a=b.querySelector(':scope > .snapA');if(!a){a=document.createElement('span');a.className='snapA';a.setAttribute('aria-hidden','true');a.innerHTML='<i></i>';b.prepend(a);}
    a.style.scrollMarginTop=(a.getBoundingClientRect().top-b.getBoundingClientRect().top-2)+'px';});
-   /* works: a second mark so the open piece docks right under the sticky work menu (hiding the swipe note above it) */
-   const pc=document.querySelector('.pieces.solo');if(pc){let a=pc.querySelector(':scope > .snapA');if(!a){a=document.createElement('span');a.className='snapA';a.setAttribute('aria-hidden','true');a.innerHTML='<i></i>';pc.prepend(a);}
-    const ix=document.getElementById('idx');const ih=ix&&getComputedStyle(ix).display==='flex'?ix.getBoundingClientRect().height:0;
-    a.style.scrollMarginTop=(ih+(innerWidth>1000?28:Math.max(innerWidth*.05,16)))+'px';}};
+};
  document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('.lang'))setTimeout(marks,300);});
  /* a mark only pulls while the page is heading down and the mark is still below the menu bar:
     once a title has docked (or been passed) it lets go, and it re-arms after scrolling back up past it */
@@ -637,9 +645,7 @@ html.focus .stage .mw{transform:translateY(calc(var(--peek) + 100lvh - 100svh + 
    if(ms.some(m=>Math.abs(dd(m))<=4)){if(!hold){hold=true;}return;}if(hold)return;
    let next=null,best=1e9;
    if(dir>0)ms.forEach(m=>{const d=dd(m);if(d>4&&d<best){best=d;next=m;}});
-   /* the open work (under the work-title menu) holds like a page in both directions, once the works title has been passed */
-   const pm=document.querySelector('.pieces.solo > .snapA'),tm=document.querySelector('#works > .snapA');const pOn=!!pm&&(!tm||dd(tm)<-4);
-   ms.forEach(m=>{const on=m===next||(m===pm&&pOn)||(m===tm&&pOn&&dir<0);/* inside works, going up docks back on the works title */if(m.id==='hero'){const v=on?'start':'none';if(m.style.scrollSnapAlign!==v)m.style.scrollSnapAlign=v;return;}
+   ms.forEach(m=>{const on=m===next;if(m.id==='hero'){const v=on?'start':'none';if(m.style.scrollSnapAlign!==v)m.style.scrollSnapAlign=v;return;}
      const i=m.firstElementChild;if(!i)return;i.style.scrollMarginTop=m.style.scrollMarginTop;const v=on?'block':'none';if(i.style.display!==v)i.style.display=v;});};
  addEventListener('scroll',()=>{if(!rk)rk=requestAnimationFrame(arm);},{passive:true});
  addEventListener('load',()=>{marks();arm();clearTimeout(tm);tm=setTimeout(back,900);},{once:true});
@@ -656,7 +662,7 @@ ja:{lang:"ja",cover:"ゲームクライアントプログラマー\nアートも
  role:"Unreal Engine と Unity で、ゲームと体験型コンテンツを開発しています。",name:"オ・ユリム",tag:"",
  lead:"Unreal Engine のレベルデザイン、マテリアル、Blueprint、UMG、シーケンサーから、Unity (C#)のインタラクション、VR開発まで、実務経験を通して身につけたゲーム開発の技術を、学生が自らの手で実装できるところまで指導します。",
  btnWorks:"作品を見る",btnContact:"お問い合わせ",facts:[["Unreal","Blueprint"],["Unity","C#"],["日本語","JLPT N1"]],tilesLabel:"作品一覧",
- worksH:"作品",swNote:"映像は左右にスワイプすると、巻き戻し・早送りができます。",swHint:"スワイプで巻き戻し・早送り",worksP:"実際に展示・納品したプロジェクトと、修士研究の実験用コンテンツです。カードを押すと詳しい説明を見られます。",
+ worksH:"作品",swNote:"映像は左右にスワイプすると、巻き戻し・早送りができます。",swHint:"スワイプで巻き戻し・早送り",swNotePC:"映像の上でマウスを左右に動かすと、巻き戻し・早送りができます。",worksP:"実際に展示・納品したプロジェクトと、修士研究の実験用コンテンツです。カードを押すと詳しい説明を見られます。",
  tabs:["すべて","Unreal","Unity","シネマティック"],more:"詳しく見る",
  cineEng:"Unreal・シネマティック",cineH:"映画「EVENT」IcVFX 背景",cineMeta:"2024.09–2024.10｜STORY LAB AX 2024（韓国コンテンツ振興院）｜Unreal Engine, Mo-Sys",
  cineP:"IcVFX撮影用に2つのシーンの背景をレベルデザインし、シーケンスを制作しました。Unreal によるレベルデザインとシネマティック表現をご覧いただくための作品です。撮影まで終えていましたが、その後追加撮影が必要になり、IcVFXスタジオの再レンタルが予算的に難しかったため、該当シーンはロケ撮影に差し替えられました。",
@@ -678,7 +684,7 @@ ko:{lang:"ko",cover:"게임 클라이언트 프로그래머\n아트까지 다루
  role:"Unreal Engine과 Unity로 게임과 체험형 콘텐츠를 개발합니다.",name:"오유림",tag:"",
  lead:"Unreal Engine의 레벨 디자인, 머티리얼, Blueprint, UMG, 시퀀서부터 Unity (C#) 인터랙션과 VR 개발까지, 실무 경험을 통해 익힌 게임 개발 기술을 학생이 직접 구현할 수 있을 때까지 가르칩니다.",
  btnWorks:"작품 보기",btnContact:"문의하기",facts:[["Unreal","Blueprint"],["Unity","C#"],["일본어","JLPT N1"]],tilesLabel:"작품 목록",
- worksH:"작품",swNote:"영상은 좌우로 밀어서 되감기·빨리감기를 할 수 있습니다.",swHint:"밀어서 되감기·빨리감기",worksP:"실제로 전시·납품한 프로젝트와 석사 연구의 실험용 콘텐츠입니다. 카드를 누르면 자세한 설명을 볼 수 있습니다.",
+ worksH:"작품",swNote:"영상은 좌우로 밀어서 되감기·빨리감기를 할 수 있습니다.",swHint:"밀어서 되감기·빨리감기",swNotePC:"영상 위에서 마우스를 좌우로 움직이면 되감기·빨리감기를 할 수 있습니다.",worksP:"실제로 전시·납품한 프로젝트와 석사 연구의 실험용 콘텐츠입니다. 카드를 누르면 자세한 설명을 볼 수 있습니다.",
  tabs:["전체","Unreal","Unity","시네마틱"],more:"자세히 보기",
  cineEng:"Unreal·시네마틱",cineH:"영화 〈EVENT〉 IcVFX 배경",cineMeta:"2024.09–2024.10 | STORY LAB AX 2024(한국콘텐츠진흥원) | Unreal Engine, Mo-Sys",
  cineP:"IcVFX 촬영용으로 두 장면의 배경을 레벨 디자인하고 시퀀스를 제작했습니다. Unreal을 활용한 레벨 디자인과 시네마틱 표현을 보여 주는 작품입니다. 촬영까지 마쳤지만 이후 추가 촬영이 필요해졌고, IcVFX 스튜디오 재대여가 예산상 어려워 해당 장면은 로케이션 촬영으로 대체되었습니다.",
@@ -898,10 +904,14 @@ const near=new IntersectionObserver(es=>es.forEach(e=>{const v=e.target;
  if(e.isIntersecting){if(!v.getAttribute('src')){v.preload='auto';v.src=v.dataset.src;}}
  else if(v.getAttribute('src'))unload(v);
 }),{rootMargin:'450px 0px'});
+/* work videos stay still (under a hint) until the visitor has scrubbed one; after that they autoplay */
+let vidOK=false;
 const vis=new IntersectionObserver(es=>es.forEach(e=>{const v=e.target;
- if(e.isIntersecting&&!calm&&v.getAttribute('src')){const p=v.play();if(p)p.catch(()=>{});}else v.pause();
+ if(e.isIntersecting&&!calm&&v.getAttribute('src')&&(vidOK||!v.closest('.piece .scr'))){const p=v.play();if(p)p.catch(()=>{});}else v.pause();
 }),{threshold:.25});
 const io={observe:v=>{near.observe(v);vis.observe(v);},unobserve:v=>{near.unobserve(v);vis.unobserve(v);}};
+/* a video that finishes loading while already on screen starts then (the visibility check ran before it had a source) */
+document.addEventListener('canplay',e=>{const v=e.target;if(v.tagName!=='VIDEO'||!v.classList.contains('auto')||calm||!v.paused)return;if(v.closest('.piece .scr')&&!vidOK)return;if(v.closest('[hidden]'))return;const r=v.getBoundingClientRect();if(r.bottom>0&&r.top<innerHeight&&r.height>0){const p=v.play();if(p)p.catch(()=>{});}},true);
 document.addEventListener('playing',e=>{if(e.target.tagName==='VIDEO')e.target.classList.add('on');},true);
 document.addEventListener('loadeddata',e=>{const v=e.target;if(v.tagName==='VIDEO'&&v.classList.contains('auto')&&!v.paused)v.classList.add('on');},true);
 const capCls=k=>k==='garden'?'cap g':k==='robot'?'cap t':'cap';
@@ -921,7 +931,7 @@ function render(){document.title=lang==='ko'?'오유림 포트폴리오｜XR·�
  $('hero').innerHTML=`<div class="mw-txt"><h2 class="mw-h">${U.role}</h2><div class="mw-side"><p class="lead">${U.lead}</p></div></div><nav class="marq" aria-label="${U.tilesLabel}"><div class="mtrack">${[0,1].map(k=>tiles.map(t=>`<a class="tile" href="#${t[3]}" data-go="${t[3]}"${k?' aria-hidden="true" tabindex="-1"':''}><img src="${IM[t[0]]}" alt="" decoding="async"><span><small>${t[1]}</small>${t[2]}</span></a>`).join('')).join('')}</div></nav>`;
  const WA=W.concat(WC);const groups=[['unreal','Unreal Engine',W.filter(w=>w.f==='unreal')],['unity','Unity',W.filter(w=>w.f==='unity')],['cine','Cinematic',WC]];
  const piece=w=>{const d=w[lang];return `<article class="piece" id="w-${w.id}"><button class="scr" data-id="${w.id}" aria-label="${d.t}">${vid(w.v,w.v,d.t,false,w.tall)}</button><div class="plabel"><div><h3>${d.t}</h3><p class="meta">${d.period}<br>${d.place}</p></div><div><p>${d.ov}</p><p class="tech">${d.tech}</p><button class="more" data-id="${w.id}">${U.more} →</button></div></div></article>`};
- $('worksIn').innerHTML=`<div class="ex"><div class="exside"><h2 class="big">${U.worksH}</h2><p class="swnote"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V11m0-1.5a1.5 1.5 0 0 1 3 0V11m0-.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-1a6 6 0 0 1-4.6-2.1L4 15.6a1.5 1.5 0 0 1 2.2-2l2.8 2.4"/></svg></span><span>${U.swNote}</span></p><nav class="idx" id="idx" aria-label="${U.tilesLabel}">${groups.map(g=>`<div class="ig"><b>${g[1]}</b>${g[2].map(w=>[`w-${w.id}`,w[lang].short]).map(x=>`<a href="#${x[0]}" data-go="${x[0]}">${x[1]}</a>`).join('')}</div>`).join('')}</nav></div><div class="pieces solo">${groups.map(g=>`<section class="grp" id="g-${g[0]}">${g[2].map(piece).join('')}</section>`).join('')}<div class="pager"><button type="button" data-step="-1"><b aria-hidden="true">←</b><span></span></button><span class="cnt"></span><button type="button" data-step="1"><span></span><b aria-hidden="true">→</b></button></div></div></div>`;
+ $('worksIn').innerHTML=`<div class="ex"><div class="exside"><h2 class="big">${U.worksH}</h2><nav class="idx" id="idx" aria-label="${U.tilesLabel}">${groups.map(g=>`<div class="ig"><b>${g[1]}</b>${g[2].map(w=>[`w-${w.id}`,w[lang].short]).map(x=>`<a href="#${x[0]}" data-go="${x[0]}">${x[1]}</a>`).join('')}</div>`).join('')}</nav></div><div class="pieces solo">${groups.map(g=>`<section class="grp" id="g-${g[0]}">${g[2].map(piece).join('')}</section>`).join('')}<div class="pager"><button type="button" data-step="-1"><b aria-hidden="true">←</b><span></span></button><span class="cnt"></span><button type="button" data-step="1"><span></span><b aria-hidden="true">→</b></button></div></div></div>`;
  $('teachIn').innerHTML=`<h2 class="big">${U.teachH}</h2><p class="tlead tl1">${U.noCpp}${lang==='ko'?' ':''}${U.currNote}</p><p class="tlead lnote">${U.langNote}</p>
 <div class="curr"><div class="ctabs" role="tablist">${[["UE","Unreal Engine",U.currUE],["UN","Unity",U.currUN]].map(c=>`<button type="button" role="tab" data-c="${c[0]}" aria-selected="${curTab===c[0]}">${c[1]}<span>${c[2]}</span></button>`).join("")}</div><div class="cgrid">${[["UE","Unreal Engine",U.currUE],["UN","Unity",U.currUN]].map(c=>`<div class="cpanel" role="tabpanel" data-c="${c[0]}"${curTab===c[0]?"":" hidden"}><div class="cph"><b>${c[1]}</b><span>${c[2]}</span></div>${table(CUR[lang][c[0]],U)}</div>`).join("")}</div></div>`;
  $('profIn').innerHTML=`<div><h2 class="big">${U.profH}</h2>${U.prof1.split('\n').map(t=>`<p>${t}</p>`).join('')}</div><div><h3 class="l2">${U.histH}</h3><ol class="time">${HIST[lang].map(h=>`<li><span class="d">${h[0]}</span><span>${h[1]}</span></li>`).join('')}</ol></div>`;
@@ -929,7 +939,7 @@ function render(){document.title=lang==='ko'?'오유림 포트폴리오｜XR·�
  $('contactIn').innerHTML=`<h2 class="big">${U.contactH}</h2><p class="clead">${U.contactP.split(/(?<=[。.])\s*/).filter(Boolean).map(t=>`<span class="sent">${t}</span>`).join(' ')}</p><div class="row"><a class="mail" href="mailto:yurimblossom@gmail.com">yurimblossom@gmail.com</a><button class="btn" id="copy" type="button">${U.copy}</button></div><div class="dl"><p class="dlh">${lang==='ko'?'포트폴리오 파일 다운로드':'ポートフォリオのダウンロード'}</p><div class="dlb">${[['pdf','PDF']].map(([x,n])=>`<a class="dlbtn" href="${x==='pptx'?'https://yurimudayo.github.io/Portfolio/':''}downloads/OhYurim_Portfolio_${lang.toUpperCase()}.${x}?v=11" download><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 19h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>${n}</span><small>7.6MB</small></a>`).join('')}</div></div>`;
  $('close').setAttribute('aria-label',U.close);$('fabMailT').textContent=U.btnContact;$('fabMail').setAttribute('aria-label',U.btnContact);$('fabTop').setAttribute('aria-label',lang==='ja'?'ページの先頭へ':'맨 위로');
  document.querySelectorAll('video.auto').forEach(n=>{const o=keep.get(n.dataset.src);if(!o)return;keep.delete(n.dataset.src);o.setAttribute('aria-label',n.getAttribute('aria-label'));o.className=n.className+(o.classList.contains('on')?' on':'');n.replaceWith(o);});keep.forEach(unload);
- watchIdx();markReveal();bindScrub();solo(curPiece,0);setSide();alignProf();
+ watchIdx();markReveal();bindScrub();solo(curPiece,0);setSide();alignProf();alignName();
  document.querySelectorAll('video.auto').forEach(v=>io.observe(v));
  capOn(document);
 }
@@ -970,6 +980,11 @@ function grabPos(){try{const hb=document.querySelector('header').getBoundingClie
 function putPos(p){if(!p)return;try{let el;if(p.sel){el=document.querySelector(p.sel);if(!el)return;}else{const sec=document.getElementById(p.sec);if(!sec)return;el=sec;}for(const i of (p.path||[])){const c=el.children[i];if(!c)break;el=c;}
  const hb=document.querySelector('header').getBoundingClientRect().bottom;const y=el.getBoundingClientRect().top+scrollY-hb-p.off;
  if(Math.abs(y-scrollY)>1)scrollTo({top:y,behavior:'instant'});}catch(e){}}
+/* name row: line the local name, the bar and the Latin name up on the centre of their ink (not their boxes) */
+function alignName(){const row=document.querySelector('.who .nmrow');if(!row)return;const els=[...row.children];if(els.length<3)return;const cx=document.createElement('canvas').getContext('2d');
+ const ink=e=>{e.style.transform='';const cs=getComputedStyle(e),t=(e.getAttribute('aria-label')||e.textContent).trim();cx.font=cs.fontWeight+' '+cs.fontSize+' '+cs.fontFamily;const m=cx.measureText(t);const H=e.getBoundingClientRect().height,fA=m.fontBoundingBoxAscent,fD=m.fontBoundingBoxDescent;const base=(H-(fA+fD))/2+fA;return base-(m.actualBoundingBoxAscent-m.actualBoundingBoxDescent)/2-H/2;};
+ const o=els.map(ink);els.forEach((e,k)=>{if(k)e.style.transform='translateY('+(o[0]-o[k]).toFixed(2)+'px)';});}
+addEventListener('resize',()=>requestAnimationFrame(alignName));(document.fonts?document.fonts.ready:Promise.resolve()).then(alignName);
 /* history heading level with the first line of the profile text when the two columns sit side by side */
 function alignProf(){const pi=$('profIn');if(!pi)return;const [l,r]=pi.children;if(!l||!r)return;r.style.paddingTop='';
  if(getComputedStyle(pi).gridTemplateColumns.split(' ').length<2)return;const p=l.querySelector('p'),h=r.querySelector('h3');if(!p||!h)return;
@@ -993,19 +1008,18 @@ function sseek(v,t){if(!(v.duration>0)||v.readyState<1)return;t=Math.min(Math.ma
 document.addEventListener('seeked',e=>{const v=e.target;if(v.tagName!=='VIDEO')return;if(v._pend!=null){const t=v._pend;v._pend=null;v.currentTime=t;}const scr=v.closest('.scr');if(scr&&scr._scrub){v.classList.add('on');sdraw(scr,v);}},true);
 document.addEventListener('timeupdate',e=>{const v=e.target;const scr=v.tagName==='VIDEO'&&v.closest('.scr');if(scr&&scr._hov)sdraw(scr,v);},true);
 const coarse=matchMedia('(hover:none) and (pointer:coarse) and (max-width:900px)').matches;
-let hintDone=false;
-function hintSeen(){hintDone=true;}
-let hintWait=0;const hintIO=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting||hintDone||hintWait)return;hintWait=1;const scr=e.target;setTimeout(()=>{hintWait=0;if(hintDone)return;const r=scr.getBoundingClientRect();if(!scr.isConnected||r.bottom<innerHeight*.2||r.top>innerHeight*.8){document.querySelectorAll('.piece .scr').forEach(f=>{hintIO.unobserve(f);hintIO.observe(f);});return;}hintIO.disconnect();const h=document.createElement('div');h.className='swhint';h.innerHTML='<span class="ar">←</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V11m0-1.5a1.5 1.5 0 0 1 3 0V11m0-.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-1a6 6 0 0 1-4.6-2.1L4 15.6a1.5 1.5 0 0 1 2.2-2l2.8 2.4"/></svg><span>'+UI[lang].swHint+'</span><span class="ar">→</span>';scr.appendChild(h);hintSeen();setTimeout(()=>h.remove(),3500);},700);}),{threshold:.6});
-function bindScrub(){if(coarse&&!hintDone){hintIO.disconnect();document.querySelectorAll('.swhint').forEach(h=>h.remove());document.querySelectorAll('.piece .scr').forEach(f=>hintIO.observe(f));}document.querySelectorAll('.piece .scr').forEach(scr=>{if(scr._sb)return;scr._sb=1;if(coarse){scr._hov=1;sbar(scr);}const v=()=>scr.querySelector('video');let st=null,idle;
+const HAND='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V11m0-1.5a1.5 1.5 0 0 1 3 0V11m0-.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-1a6 6 0 0 1-4.6-2.1L4 15.6a1.5 1.5 0 0 1 2.2-2l2.8 2.4"/></svg>';
+function unlockVids(){if(vidOK)return;vidOK=true;document.querySelectorAll('.vgate').forEach(g=>{g.classList.add('off');setTimeout(()=>g.remove(),450);});document.querySelectorAll('video.auto').forEach(v=>{const sc=v.closest('.scr');if(sc&&sc._scrub)return;vis.unobserve(v);vis.observe(v);});}
+function bindScrub(){document.querySelectorAll('.piece .scr').forEach(scr=>{if(!vidOK&&!scr.querySelector('.vgate')){const g=document.createElement('div');g.className='vgate';g.innerHTML='<p class="vgnote"><span class="ic">'+HAND+'</span><span>'+(coarse?UI[lang].swNote:UI[lang].swNotePC)+'</span></p>';scr.appendChild(g);}if(scr._sb)return;scr._sb=1;if(coarse){scr._hov=1;sbar(scr);}const v=()=>scr.querySelector('video');let st=null,idle;
  scr.addEventListener('pointerenter',e=>{if(e.pointerType!=='mouse')return;scr._hov=1;sbar(scr).classList.add('on');sdraw(scr,v());});
- scr.addEventListener('pointerleave',e=>{if(e.pointerType!=='mouse')return;scr._hov=0;scr._scrub=0;clearTimeout(idle);sbar(scr).classList.remove('on');const x=v();if(x&&x.src)x.play().catch(()=>{});});
+ scr.addEventListener('pointerleave',e=>{if(e.pointerType!=='mouse')return;scr._hov=0;scr._scrub=0;if(!vidOK){scr._mx=0;scr.classList.remove('sc');}clearTimeout(idle);sbar(scr).classList.remove('on');const x=v();if(x&&x.src&&vidOK)x.play().catch(()=>{});});
  scr.addEventListener('pointermove',e=>{const x=v();if(!x||!(x.duration>0))return;const r=scr.getBoundingClientRect();
-  if(e.pointerType==='mouse'){scr._scrub=1;x.pause();sseek(x,(e.clientX-r.left)/r.width*x.duration);clearTimeout(idle);idle=setTimeout(()=>{scr._scrub=0;x.play().catch(()=>{});},900);return;}
+  if(e.pointerType==='mouse'){scr._scrub=1;scr._mx=(scr._mx||0)+Math.abs(e.movementX||0);if(scr._mx>60){scr.classList.add('sc');unlockVids();}x.pause();sseek(x,(e.clientX-r.left)/r.width*x.duration);clearTimeout(idle);idle=setTimeout(()=>{scr._scrub=0;if(vidOK)x.play().catch(()=>{});},900);return;}
   if(!st)return;const dx=e.clientX-st.x,dy=e.clientY-st.y;
-  if(!st.on){if(Math.abs(dx)>12&&Math.abs(dx)>Math.abs(dy)*1.2){st.on=1;hintSeen();scr._scrub=1;x.pause();sbar(scr).classList.add('on');try{scr.setPointerCapture(e.pointerId)}catch(_){}}else if(Math.abs(dy)>12){st=null;}return;}
+  if(!st.on){if(Math.abs(dx)>12&&Math.abs(dx)>Math.abs(dy)*1.2){st.on=1;scr.classList.add('sc');scr._scrub=1;x.pause();sbar(scr).classList.add('on');try{scr.setPointerCapture(e.pointerId)}catch(_){}}else if(Math.abs(dy)>12){st=null;}return;}
   sseek(x,st.t+dx/r.width*Math.max(x.duration*.6,8));});
  scr.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')return;const x=v();st={x:e.clientX,y:e.clientY,t:x?x.currentTime:0,on:0};});
- const end=()=>{if(st&&st.on){scr._noclick=Date.now();scr._scrub=0;const x=v();if(x)x.play().catch(()=>{});setTimeout(()=>sbar(scr).classList.remove('on'),900);}st=null;};
+ const end=()=>{if(st&&st.on){scr._noclick=Date.now();scr._scrub=0;unlockVids();const x=v();if(x)x.play().catch(()=>{});setTimeout(()=>sbar(scr).classList.remove('on'),900);}st=null;};
  scr.addEventListener('pointerup',end);scr.addEventListener('pointercancel',end);
  scr.addEventListener('click',e=>{if(scr._noclick&&Date.now()-scr._noclick<500){e.preventDefault();e.stopImmediatePropagation();}},true);
 });}
@@ -1126,7 +1140,7 @@ gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);gl.pixelStorei(gl.UNPACK_PREMULTIPLY
 let tsig='';const kk=cover.querySelector('.kicker');
 const split=el=>{if(!el||!el.textContent.trim()||el.querySelector('.kc'))return;const t=el.textContent;el.setAttribute('aria-label',t.replace(/\n/g,' '));
  el.innerHTML=t.split('\n').map(line=>[...line].map(c=>`<span class="kc" aria-hidden="true">${c===' '?'&nbsp;':c.replace(/&/g,'&amp;').replace(/</g,'&lt;')}</span>`).join('')).join('<br>');};
-let chs=[];const collect=()=>{[kk,...cover.querySelectorAll('.who > *:not(.nmrow), .who .nmrow > b, .who .nmrow > span')].forEach(split);chs=[...cover.querySelectorAll('.pw .ch, .kicker .kc, .who .kc')];};
+let chs=[];const collect=()=>{[kk,...cover.querySelectorAll('.who > *:not(.nmrow), .who .nmrow > b, .who .nmrow > i, .who .nmrow > span')].forEach(split);chs=[...cover.querySelectorAll('.pw .ch, .kicker .kc, .who .kc')];};
 function textTex(force){collect();const r=cv.getBoundingClientRect();const rs=chs.map(s=>{const b=s.getBoundingClientRect();return [b.left-r.left,b.top-r.top,b.width,b.height,+getComputedStyle(s).opacity];});
  const sig=cv.width+'x'+cv.height+rs.map(a=>a.map(v=>v.toFixed(1)).join(',')).join(';');if(!force&&sig===tsig)return;tsig=sig;txHot=Math.max(txHot,performance.now()+400);/* still changing (intro, fades): keep reading every frame */
  if(tcv.width!==cv.width||tcv.height!==cv.height){tcv.width=cv.width;tcv.height=cv.height;}
@@ -1181,7 +1195,7 @@ function stop(){run=false;cancelAnimationFrame(raf);}
 function aim(x,y){const r=cv.getBoundingClientRect();let px=(x-r.left-cssCx)/cssS,py=-(y-r.top-cssCy)/cssS;const L=Math.hypot(px,py),M=1.75;if(L>M){px*=M/L;py*=M/L;}
  PT=[px,py,.45];return L;}
 /* pointer: mouse hover pulls a drop, drag spins, a click splashes; touch drag only spins. Phones get a second lime drop instead of the pointer drop */
-cover.addEventListener('pointerdown',e=>{if(e.button>0||e.target.closest('a,button'))return;down={x:e.clientX,y:e.clientY,lx:e.clientX,ly:e.clientY,lt:performance.now(),moved:false,id:e.pointerId};
+cover.addEventListener('pointerdown',e=>{if(e.button>0||e.target.closest('a,button'))return;if(e.pointerType!=='mouse'&&window._pullY&&e.clientY>window._pullY())return;/* phones: the lower cover pulls the sheet */down={x:e.clientX,y:e.clientY,lx:e.clientX,ly:e.clientY,lt:performance.now(),moved:false,id:e.pointerId};
  if(e.pointerType==='mouse'){cover.classList.add('grabbing');aim(e.clientX,e.clientY);}});
 addEventListener('pointermove',e=>{if(fine&&e.pointerType==='mouse'){const r=cover.getBoundingClientRect();const inside=e.clientY>=r.top&&e.clientY<=r.bottom;const L=aim(e.clientX,e.clientY);paT=inside?Math.max(0,Math.min(1,1.25-(L-1)*.35)):0;}
  if(!down||e.pointerId!==down.id)return;const now=performance.now(),dt=Math.max(8,now-down.lt)/1000;const dx=e.clientX-down.lx,dy=e.clientY-down.ly;
@@ -1270,7 +1284,9 @@ if(!document.documentElement.classList.contains('introtx'))setTimeout(()=>docume
   if((k==='ArrowDown'||k==='PageDown'||(k===' '&&!e.shiftKey))&&down()){e.preventDefault();glide(T());}
   else if((k==='ArrowUp'||k==='PageUp'||(k===' '&&e.shiftKey))&&up()){e.preventDefault();glide(0);}});
  const pv=!!window._touchSnap;
- addEventListener('touchstart',e=>{y0=(scrollY<=T()+2&&e.touches.length===1&&!(pv&&e.target.closest&&e.target.closest('.cover')))?e.touches[0].clientY:null;},{passive:true});
+ /* phones: below the role line the cover belongs to the sheet (pull it up); above it the graphic turns */
+ const pullY=()=>{const r=$('cvRole');return r?r.getBoundingClientRect().bottom+8:innerHeight;};window._pullY=pullY;
+ addEventListener('touchstart',e=>{const t=e.touches[0],onCover=pv&&e.target.closest&&e.target.closest('.cover');y0=(scrollY<=T()+2&&e.touches.length===1&&(!onCover||t.clientY>pullY()))?t.clientY:null;},{passive:true});
  /* first screen, all devices: start with the graphic only (no header, no buttons), centred on the screen; the clay spins in from full screen,
     the text follows, then the header comes in (phones: tap or 10s; PC: once the intro has played) */
  const cvr=$('cover');

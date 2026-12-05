@@ -572,8 +572,11 @@ html.focus .stage .mw{transform:translateY(calc(var(--peek) + 100lvh - 100svh + 
 /* history: first item sits as close to the heading rule as the items do to each other */
 #profIn h3.l2{margin-bottom:0!important}
 #skillsIn .sklead{max-width:none}
-/* profile text: a size up from the other leads, so the longer copy in the narrow column still reads at full size */
-#profIn > div > p{font-size:clamp(17px,1.65vw,20px)!important;line-height:1.85!important}
+/* type scale: one size per level across sections
+   section title .big · subheading (.l2, curriculum card titles) · lead (profile text, .tlead, .clead) · body (lists, work text) · label (h4, meta, captions) */
+#profIn > div > p,.tlead,.clead{font-size:clamp(17px,1.65vw,20px)!important;line-height:1.85!important}
+.cph b{font-size:clamp(20px,2vw,26px);letter-spacing:-.02em;line-height:1.3}
+.plabel p:not(.meta):not(.tech){font-size:16px}
 
 @media(max-width:1000px){.ex .swnote{margin-top:calc(30px - clamp(32px,4.5vw,64px) - clamp(24px,4vw,56px));margin-bottom:calc(2px - clamp(24px,4vw,56px))}}
 .curr .unit td{font-weight:700;padding-top:18px}

@@ -1243,6 +1243,14 @@ if(!document.documentElement.classList.contains('introtx'))setTimeout(()=>docume
   while(x> -p){tr.prepend(tr.lastElementChild);x-=p;from-=p;to-=p;tr._ci=null;if(drag)drag.x-=p,drag.x0-=p;}
   tr.style.transform=`translateX(${x}px)`;
   const ci=Math.round((cx-cw/2-x)/p);if(tr._ci!==ci){tr._ci=ci;[...tr.children].forEach((c,j)=>c.classList.toggle('on',j===ci));}}
+ /* phones: a swipe that starts on the strip never closes the sheet. Its direction is settled on the first few px: sideways locks the page still (only the strip moves);
+    a downward pull is ignored while the sheet is docked (it would slide the page back to the cover); an upward swipe still scrolls the page as usual */
+ (function(){let tq=null;document.addEventListener('touchstart',e=>{tq=inM(e)&&e.touches.length===1?{x:e.touches[0].clientX,y:e.touches[0].clientY,m:0}:null;},{passive:true});
+  document.addEventListener('touchmove',e=>{if(!tq)return;const t=e.touches[0],dx=t.clientX-tq.x,dy=t.clientY-tq.y;
+   if(!tq.m){if(Math.abs(dx)<6&&Math.abs(dy)<6){e.cancelable&&e.preventDefault();return;}
+    if(Math.abs(dx)>=Math.abs(dy)*.7)tq.m='x';else if(dy>0){const h=$('hero'),hb=document.querySelector('header').getBoundingClientRect().bottom;tq.m=h&&h.getBoundingClientRect().top>=hb-6?'x':'y';}else tq.m='y';}
+   if(tq.m==='x'&&e.cancelable)e.preventDefault();},{passive:false});
+  document.addEventListener('touchend',()=>{tq=null;},{passive:true});document.addEventListener('touchcancel',()=>{tq=null;},{passive:true});})();
  /* hand scrolling: drag the strip left/right (finger or mouse); on release it eases to the nearest card and the timed steps carry on */
  const inM=e=>e.target.closest&&e.target.closest('.marq');
  document.addEventListener('pointerdown',e=>{if(!inM(e)||x==null||(e.pointerType==='mouse'&&e.button!==0))return;drag={id:e.pointerId,sx:e.clientX,sy:e.clientY,x0:x,x:x,on:false,lt:e.timeStamp,lx:e.clientX,v:0};moved=false;});
@@ -1288,7 +1296,7 @@ if(!document.documentElement.classList.contains('introtx'))setTimeout(()=>docume
  const pv=!!window._touchSnap;
  /* phones: below the role line the cover belongs to the sheet (pull it up); above it the graphic turns */
  const pullY=()=>{const r=$('cvRole');return r?r.getBoundingClientRect().bottom+8:innerHeight;};window._pullY=pullY;
- addEventListener('touchstart',e=>{const t=e.touches[0],onCover=pv&&e.target.closest&&e.target.closest('.cover');y0=(scrollY<=T()+2&&e.touches.length===1&&(!onCover||t.clientY>pullY()))?t.clientY:null;},{passive:true});
+ addEventListener('touchstart',e=>{const t=e.touches[0],onCover=pv&&e.target.closest&&e.target.closest('.cover');y0=(scrollY<=T()+2&&e.touches.length===1&&(!onCover||t.clientY>pullY())&&!(e.target.closest&&e.target.closest('.marq')))?t.clientY:null;/* the card strip never closes the sheet */},{passive:true});
  /* first screen, all devices: start with the graphic only (no header, no buttons), centred on the screen; the clay spins in from full screen,
     the text follows, then the header comes in (phones: tap or 10s; PC: once the intro has played) */
  const cvr=$('cover');

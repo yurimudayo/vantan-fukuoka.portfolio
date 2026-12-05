@@ -556,6 +556,8 @@ html.peekv.nudging header{filter:brightness(.76);transition:filter .18s}
 @keyframes nudge{0%{transform:none}17%{transform:translateY(-46px)}32%{transform:translateY(4px)}40%{transform:translateY(0)}55%{transform:translateY(-22px)}68%{transform:translateY(2px)}76%,100%{transform:none}}
 }
 @media (prefers-reduced-motion:reduce){html.peekv .stage .mw.nudge{animation:none}}
+html.peekv.intro .stage .mw{transition:none!important}
+html.peekv.intro #fab,html.peekv.focus #fab{opacity:0!important;visibility:hidden!important;transition:none!important}
 
 @media(max-width:1000px){.ex .swnote{margin-top:calc(30px - clamp(32px,4.5vw,64px) - clamp(24px,4vw,56px));margin-bottom:calc(2px - clamp(24px,4vw,56px))}}
 .curr .unit td{font-weight:700;padding-top:18px}

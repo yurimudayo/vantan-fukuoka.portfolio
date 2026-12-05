@@ -592,6 +592,9 @@ html.focus .stage .mw{transform:translateY(calc(var(--peek) + 100lvh - 100svh + 
 /* phones, works: same spacing as the other sections (title → menu, work → buttons) */
 @media (hover:none) and (pointer:coarse) and (max-width:900px){#works h2.big{margin-bottom:8px!important}.pieces.solo .piece{padding-bottom:0!important}.pieces.solo .pager{margin-top:20px!important}}
 
+/* programmatic jumps (menu, logo): the room takes the destination's tone quickly at the start instead of fading through grey on the way */
+:root.cq{transition-duration:.3s!important}
+
 @media(max-width:1000px){.ex .swnote{margin-top:calc(30px - clamp(32px,4.5vw,64px) - clamp(24px,4vw,56px));margin-bottom:calc(2px - clamp(24px,4vw,56px))}}
 .curr .unit td{font-weight:700;padding-top:18px}
 .tlead .more{display:inline;white-space:nowrap;min-height:0;padding:0;font-size:inherit;font-weight:600}
@@ -921,7 +924,7 @@ const vid=(key,poster,label,full,tall)=>`<video class="${full?'':'auto'}${tall?'
 const capOn=root=>root.querySelectorAll('video[data-cap]').forEach(v=>{const c=v.parentElement.querySelector('.cap'),L=CAPS[lang][v.dataset.cap];if(v._capU)v.removeEventListener('timeupdate',v._capU);if(!L||!c)return;let cur=null;const u=()=>{const s=L.find(x=>v.currentTime>=x[0]&&v.currentTime<x[1])||null;if(s===cur)return;cur=s;c.innerHTML=s?`<b>${s[2]}</b><span>${s[3]}</span>`:'';};v._capU=u;v.addEventListener('timeupdate',u);u();});
 const table=(rows,U)=>'<div class="scroll"><table><thead><tr><th>'+U.week+'</th><th>'+U.content+'</th></tr></thead><tbody>'+rows.map(r=>r.length===1?`<tr class="unit"><td colspan="2">${r[0]}</td></tr>`:`<tr><td class="w">${U.wk(r[0])}</td><td>${r[1]}</td></tr>`).join('')+'</tbody></table></div>';
 let curTab='UE';
-function render(){document.title=lang==='ko'?'오유림 포트폴리오｜XR·게임 개발 (Unreal Engine·Unity)':'オ・ユリム ポートフォリオ｜XR・ゲーム開発（Unreal Engine・Unity）';const keep=new Map();document.querySelectorAll('video.auto').forEach(v=>{io.unobserve(v);if(v.getAttribute('src'))keep.set(v.dataset.src,v);else unload(v);});
+function render(){fitKey='';document.title=lang==='ko'?'오유림 포트폴리오｜XR·게임 개발 (Unreal Engine·Unity)':'オ・ユリム ポートフォリオ｜XR・ゲーム開発（Unreal Engine・Unity）';const keep=new Map();document.querySelectorAll('video.auto').forEach(v=>{io.unobserve(v);if(v.getAttribute('src'))keep.set(v.dataset.src,v);else unload(v);});
  const U=UI[lang];document.documentElement.lang=lang;
  { const h=$('hdpdf');h.href=`downloads/OhYurim_Portfolio_${lang.toUpperCase()}.pdf?v=13`;h.setAttribute('aria-label',lang==='ko'?'포트폴리오 PDF 다운로드':'ポートフォリオPDFをダウンロード');h.title=h.getAttribute('aria-label'); }
  document.querySelectorAll('.lang button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.l===lang)));
@@ -948,7 +951,7 @@ function render(){document.title=lang==='ko'?'오유림 포트폴리오｜XR·�
 let pieces=[],links=[],curId='',ticking=false;
 let curPiece=null;
 function solo(id,dir){const ps=[...document.querySelectorAll('.pieces.solo .piece')];if(!ps.length)return;const el=ps.find(p=>p.id===id)||ps[0];curPiece=el.id;
- ps.forEach(p=>{p.hidden=p!==el;});document.querySelectorAll('.pieces.solo .grp').forEach(g=>g.hidden=!g.contains(el));
+ ps.forEach(p=>{p.hidden=p!==el;});if(dir&&window._savePos)window._savePos();document.querySelectorAll('.pieces.solo .grp').forEach(g=>g.hidden=!g.contains(el));
 
  if(dir&&!calm){el.style.setProperty('--sx',dir>0?'48px':'-48px');el.classList.remove('sin');void el.offsetWidth;el.classList.add('sin');}
  const ls=[...document.querySelectorAll('#idx a')];ls.forEach(a=>a.classList.toggle('cur',a.dataset.go===el.id));
@@ -962,18 +965,19 @@ function solo(id,dir){const ps=[...document.querySelectorAll('.pieces.solo .piec
 function stTop(){const h=document.querySelector('header').getBoundingClientRect().bottom,ix=$('idx');return h+(ix&&getComputedStyle(ix).display==='flex'?ix.getBoundingClientRect().height:0);}
 /* a steady screen height: the small viewport (browser bars shown), so the stage does not grow and shrink while a phone's toolbar slides in and out */
 let svhP=null;function steadyH(){if(!svhP){svhP=document.createElement('div');svhP.style.cssText='position:fixed;top:0;left:0;width:0;height:100vh;height:100svh;visibility:hidden;pointer-events:none';document.body.appendChild(svhP);}return svhP.offsetHeight||innerHeight;}
-function soloFit(){const box=document.querySelector('.pieces.solo'),el=curPiece&&$(curPiece);if(!box||!el)return;const g=pieceGap(),H=steadyH()-stTop()-2*g;
- /* phones: no screen-high stage (the page scrolls), so spacing matches the other sections and the video keeps the full width */
- const ps=[...box.querySelectorAll('.piece')];ps.forEach(p=>{const s=p.querySelector('.scr');if(s)s.style.maxWidth='';});box.style.paddingTop='';
- if(matchMedia('(hover:none) and (pointer:coarse) and (max-width:900px)').matches){box.style.minHeight='';return;}
- box.style.minHeight=H+'px';const pg=box.querySelector('.pager'),pgH=pg?pg.getBoundingClientRect().height+(parseFloat(getComputedStyle(pg).marginTop)||0):0;
- /* PC: every work gets the same video size and the same top line; the block is centred on the stage by the tallest work (CPR) */
- const gs=[...box.querySelectorAll('.grp')],was=ps.map(p=>p.hidden),gw=gs.map(x=>x.hidden);gs.forEach(x=>x.hidden=false);
- const measure=()=>{let used=0,tall=0;ps.forEach(p=>{p.hidden=false;const s=p.querySelector('.scr'),h=p.getBoundingClientRect().height;used=Math.max(used,h-(s?s.getBoundingClientRect().height:0));tall=Math.max(tall,h);p.hidden=true;});return {used,tall};};
- let m=measure();const w=box.getBoundingClientRect().width,vh=H-pgH-m.used;
- if(vh*16/9<w){const mw=Math.max(240,Math.floor(vh*16/9))+'px';ps.forEach(p=>{const s=p.querySelector('.scr');if(s)s.style.maxWidth=mw;});m=measure();}
- ps.forEach((p,k)=>p.hidden=was[k]);gs.forEach((x,k)=>x.hidden=gw[k]);
- box.style.paddingTop=Math.max(0,Math.floor((H-pgH-m.tall)/2))+'px';}
+/* PC: the open work is centred inside the works area (header line to window bottom): the gap above the video equals the gap below the tallest work's text (CPR),
+   and every work starts on that same top line with the same video size. Label heights are measured on off-screen copies without videos,
+   so no real work is ever shown/hidden (and no video reloads) just to measure. */
+let fitKey='';function soloFit(){const box=document.querySelector('.pieces.solo'),el=curPiece&&$(curPiece);if(!box||!el)return;const g=pieceGap(),S=steadyH()-stTop(),H=S-2*g;
+ const set=(o,k,v)=>{if(o.style[k]!==v)o.style[k]=v;};const ps=[...box.querySelectorAll('.piece')];
+ if(matchMedia('(hover:none) and (pointer:coarse) and (max-width:900px)').matches){set(box,'minHeight','');set(box,'paddingTop','');ps.forEach(p=>{const c=p.querySelector('.scr');if(c)set(c,'maxWidth','');});return;}
+ set(box,'minHeight',H+'px');const w=box.clientWidth;const key=w+'|'+S+'|'+lang;if(key===fitKey)return;
+ const m=document.createElement('div');m.className='pieces solo';m.setAttribute('aria-hidden','true');m.style.cssText='position:absolute;left:-10000px;top:0;visibility:hidden;pointer-events:none;width:'+w+'px';
+ ps.forEach(p=>{const l=p.querySelector('.plabel');if(!l)return;const a=document.createElement('article');a.className='piece';a.appendChild(l.cloneNode(true));m.appendChild(a);});
+ document.body.appendChild(m);let lab=0;m.querySelectorAll('.plabel').forEach(l=>{lab=Math.max(lab,l.getBoundingClientRect().height);});
+ const gap=parseFloat(getComputedStyle(el).rowGap)||0;m.remove();
+ let vw=w;if(vw*9/16+gap+lab>H)vw=Math.max(240,Math.floor((H-gap-lab)*16/9));const mw=vw<w?vw+'px':'';ps.forEach(p=>{const c=p.querySelector('.scr');if(c)set(c,'maxWidth',mw);});
+ const tall=vw*9/16+gap+lab;set(box,'paddingTop',Math.max(0,Math.floor((S-tall)/2-g))+'px');fitKey=key;}
 let fitW=innerWidth,fitH=0;addEventListener('resize',()=>{const h=steadyH();if(innerWidth!==fitW||h!==fitH){fitW=innerWidth;fitH=h;soloFit();}});
 function soloStep(d){const ps=[...document.querySelectorAll('.pieces.solo .piece')];const i=ps.findIndex(p=>p.id===curPiece);const j=(i+d+ps.length)%ps.length;if(j===i)return;solo(ps[j].id,d);soloView();}
 /* keep the shown work in view after switching: if its top has scrolled off (or sits low), bring it up under the sticky bars */
@@ -1044,7 +1048,7 @@ function watchIdx(){pieces=[...document.querySelectorAll('.piece')];links=[...do
 function pieceGap(){return innerWidth>1000?28:Math.max(innerWidth*.05,16);}
 function noSnapUntilStill(){window._noSnap=Infinity;const end=()=>{window._noSnap=performance.now()+150;};if('onscrollend' in window)addEventListener('scrollend',end,{once:true});setTimeout(()=>{if(window._noSnap===Infinity)end();},2500);}
 function goTo(el){noSnapUntilStill();if(el&&el.id==='works'&&innerWidth>1000&&curPiece&&$(curPiece)&&document.querySelector('.pieces.solo'))el=$(curPiece);/* a work in the one-at-a-time stage: align the stage itself (its top padding centres the work on PC) */if(el&&el.classList.contains('piece')&&el.closest('.pieces.solo'))el=el.closest('.pieces.solo');const isPiece=el.classList.contains('piece')||el.classList.contains('solo');const hb=document.querySelector('header').getBoundingClientRect().bottom;const hh=isPiece?hb:hb-2; /* sections: tuck their top hairline under the header so only one line shows */const ix=$('idx');const ih=isPiece&&ix&&getComputedStyle(ix).display==='flex'?ix.getBoundingClientRect().height:0;
- const y=el.getBoundingClientRect().top+scrollY-hh-ih-(isPiece?pieceGap():0);const max=document.documentElement.scrollHeight-innerHeight;scrollTo({top:Math.max(0,Math.min(y,max)),behavior:calm?'auto':'smooth'});}
+ const y=el.getBoundingClientRect().top+scrollY-hh-ih-(isPiece?pieceGap():0);const max=document.documentElement.scrollHeight-innerHeight;if(window._cineTo){const wk=$('works');window._cineTo(!!(wk&&(el===wk||wk.contains(el))));}scrollTo({top:Math.max(0,Math.min(y,max)),behavior:calm?'auto':'smooth'});}
 function setSide(){const s=document.querySelector('.exside'),sec=$('works');if(!s||!sec)return;const hh=document.querySelector('header').getBoundingClientRect().height,pad=parseFloat(getComputedStyle(sec).paddingTop)||0;
  /* stick exactly where the title already sits, so it never moves; only on short windows let it rise just enough to keep the list on screen */
  const top=Math.max(hh+12,Math.min(hh+pad,innerHeight-s.offsetHeight-16));document.documentElement.style.setProperty('--sidetop',top+'px');}
@@ -1060,7 +1064,7 @@ document.addEventListener('click',e=>{
  const lb=e.target.closest('.lang button');if(lb){const pos=grabPos();lang=lb.dataset.l;try{localStorage.setItem('lang',lang);}catch(x){}window._noSnap=performance.now()+1200;window._instantIdx=true;render();window._instantIdx=false;putPos(pos);requestAnimationFrame(()=>putPos(pos));setTimeout(()=>putPos(pos),150);setTimeout(()=>putPos(pos),500);return;}
  const stp=e.target.closest('.pager [data-step]');if(stp){soloStep(+stp.dataset.step);return;}
  const go=e.target.closest('[data-go]');if(go){const el=$(go.dataset.go);if(!el)return;e.preventDefault();if(el.classList.contains('piece')&&el.closest('.pieces.solo')){const ps=[...document.querySelectorAll('.pieces.solo .piece')];const d=Math.sign(ps.indexOf(el)-ps.findIndex(p=>p.id===curPiece));solo(el.id,d);if(go.closest('#idx'))soloView();else goTo(el.closest('.pieces.solo'));}else goTo(el);if(go.classList.contains('tile')){el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),1600);}return;}
- const na=e.target.closest('a[href^="#"]');if(na){const id=na.getAttribute('href').slice(1);const el=id==='top'?null:$(id);e.preventDefault();if(el)goTo(el);else scrollTo({top:0,behavior:calm?'auto':'smooth'});na.blur();return;}
+ const na=e.target.closest('a[href^="#"]');if(na){const id=na.getAttribute('href').slice(1);const el=id==='top'?null:$(id);e.preventDefault();if(el)goTo(el);else{if(window._cineTo)window._cineTo(false);scrollTo({top:0,behavior:calm?'auto':'smooth'});}na.blur();return;}
  const b=e.target.closest('.piece [data-id]');if(b){open(b.dataset.id);return;}
  if(e.target.id==='copy'){const cp=e.target,U=UI[lang];(async()=>{try{await navigator.clipboard.writeText('yurimblossom@gmail.com');cp.textContent=U.copied;}catch(x){cp.textContent=U.copyFail;}setTimeout(()=>cp.textContent=U.copy,2000);})();}
 });
@@ -1230,7 +1234,10 @@ draw();
 
 /* cinema: the room darkens while the works are on screen */
 (function(){const w=document.getElementById('works');if(!w)return;const root=document.documentElement;let on=false,tk=0;
- const chk=()=>{tk=0;const r=w.getBoundingClientRect(),vh=innerHeight;const want=r.top<vh*.62&&r.bottom>vh*.4;if(want!==on){on=want;root.classList.toggle('cine',on);}};
+ const chk=()=>{tk=0;if(window._cineLock)return;const r=w.getBoundingClientRect(),vh=innerHeight;const want=r.top<vh*.62&&r.bottom>vh*.4;if(want!==on){on=want;root.classList.toggle('cine',on);}};
+ /* a jump to a known target: set the target's tone now (quick fade) and hold it until the scroll has stopped */
+ let cqT=0;window._cineTo=v=>{window._cineLock=true;clearTimeout(cqT);root.classList.add('cq');if(v!==on){on=v;root.classList.toggle('cine',on);}cqT=setTimeout(()=>root.classList.remove('cq'),450);
+  let lt=0;const rel=()=>{window._cineLock=false;removeEventListener('scroll',bump);chk();};const bump=()=>{clearTimeout(lt);lt=setTimeout(rel,180);};addEventListener('scroll',bump,{passive:true});bump();setTimeout(()=>{if(window._cineLock)rel();},3000);};
  addEventListener('scroll',()=>{if(!tk)tk=requestAnimationFrame(chk);},{passive:true});addEventListener('resize',chk);chk();})();
 
 if(!document.documentElement.classList.contains('introtx'))setTimeout(()=>document.documentElement.classList.add('played'),2400);
@@ -1371,14 +1378,16 @@ if(!document.documentElement.classList.contains('introtx'))setTimeout(()=>docume
   const el=s.id==='works'&&curPiece&&$(curPiece)?$(curPiece):s;
   sessionStorage.setItem(K,JSON.stringify({id:el.id,off:el.getBoundingClientRect().top-hb,piece:curPiece}));}catch(e){}};
  /* save while the page is settled (debounced), not at pagehide: some browsers already shift the layout while unloading */
- let svT=0;addEventListener('scroll',()=>{clearTimeout(svT);svT=setTimeout(save,220);},{passive:true});addEventListener('resize',()=>{clearTimeout(svT);svT=setTimeout(save,400);});
+ let svT=0;addEventListener('scroll',()=>{clearTimeout(svT);svT=setTimeout(save,220);},{passive:true});
+ /* switching works does not scroll, so save then too; and a reload right after reaching the top must not bring back an older place */
+ window._savePos=()=>{clearTimeout(svT);svT=setTimeout(save,120);};addEventListener('pagehide',()=>{try{if(scrollY<4)sessionStorage.removeItem(K);}catch(e){}});addEventListener('resize',()=>{clearTimeout(svT);svT=setTimeout(save,400);});
  let p=null;try{p=JSON.parse(sessionStorage.getItem(K)||'null');}catch(e){}
  if(p)window._noSnap=performance.now()+2500;
  const go=()=>{if(!p)return;if(p.piece&&$(p.piece)&&p.piece!==curPiece)solo(p.piece,0);const s=$(p.id);if(!s)return;const hb=document.querySelector('header').offsetHeight;const y=s.getBoundingClientRect().top+scrollY-hb-p.off;
   if(y>document.documentElement.scrollHeight-innerHeight+1)return;/* page not tall enough yet: wait for the next pass instead of landing at the bottom */
   if(Math.abs(y-scrollY)>1)scrollTo({top:y,behavior:'instant'});};
  try{go();}catch(e){}
- let done=0;const settle=()=>{setHH();soloFit();go();setTimeout(()=>{soloFit();go();},700);};
+ let done=0;const settle=()=>{setHH();fitKey='';soloFit();go();setTimeout(()=>{soloFit();go();},700);};
  (document.fonts?document.fonts.ready:Promise.resolve()).then(()=>requestAnimationFrame(settle));addEventListener('load',()=>setTimeout(settle,50),{once:true});})();
 (function(){let st=null;const ok=t=>t.closest&&t.closest('.pieces.solo')&&!t.closest('.scr');
  document.addEventListener('touchstart',e=>{const t=e.target;if(!ok(t)||e.touches.length>1){st=null;return;}st={x:e.touches[0].clientX,y:e.touches[0].clientY,t:Date.now()};},{passive:true});

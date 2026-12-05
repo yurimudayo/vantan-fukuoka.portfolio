@@ -589,6 +589,8 @@ html.focus .stage .mw{transform:translateY(calc(var(--peek) + 100lvh - 100svh + 
 @media (max-width:600px){.vgnote{font-size:13px;padding:10px 14px 10px 10px;gap:10px}.vgnote .ic{width:28px;height:28px}.vgnote svg{width:17px;height:17px}}
 /* PC: works is one page; the side menu switches works, so no previous/next buttons */
 @media not all and (hover:none) and (pointer:coarse) and (max-width:900px){.pieces.solo .pager{display:none!important}}
+/* phones, works: same spacing as the other sections (title → menu, work → buttons) */
+@media (hover:none) and (pointer:coarse) and (max-width:900px){#works h2.big{margin-bottom:8px!important}.pieces.solo .pager{margin-top:32px!important}}
 
 @media(max-width:1000px){.ex .swnote{margin-top:calc(30px - clamp(32px,4.5vw,64px) - clamp(24px,4vw,56px));margin-bottom:calc(2px - clamp(24px,4vw,56px))}}
 .curr .unit td{font-weight:700;padding-top:18px}
@@ -960,7 +962,7 @@ function solo(id,dir){const ps=[...document.querySelectorAll('.pieces.solo .piec
 function stTop(){const h=document.querySelector('header').getBoundingClientRect().bottom,ix=$('idx');return h+(ix&&getComputedStyle(ix).display==='flex'?ix.getBoundingClientRect().height:0);}
 /* a steady screen height: the small viewport (browser bars shown), so the stage does not grow and shrink while a phone's toolbar slides in and out */
 let svhP=null;function steadyH(){if(!svhP){svhP=document.createElement('div');svhP.style.cssText='position:fixed;top:0;left:0;width:0;height:100vh;height:100svh;visibility:hidden;pointer-events:none';document.body.appendChild(svhP);}return svhP.offsetHeight||innerHeight;}
-function soloFit(){const box=document.querySelector('.pieces.solo'),el=curPiece&&$(curPiece);if(!box||!el)return;const g=pieceGap(),H=steadyH()-stTop()-2*g;box.style.minHeight=H+'px';
+function soloFit(){const box=document.querySelector('.pieces.solo'),el=curPiece&&$(curPiece);if(!box||!el)return;const g=pieceGap(),H=steadyH()-stTop()-2*g;/* phones: no screen-high stage (the open work no longer docks as a page), so spacing matches the other sections */box.style.minHeight=matchMedia('(hover:none) and (pointer:coarse) and (max-width:900px)').matches?'':H+'px';
  const scr=el.querySelector('.scr'),pg=box.querySelector('.pager');if(!scr||!pg)return;scr.style.maxWidth='';
  const used=el.getBoundingClientRect().height-scr.getBoundingClientRect().height+pg.getBoundingClientRect().height+parseFloat(getComputedStyle(pg).marginTop||0);
  const vh=H-used,w=box.getBoundingClientRect().width;if(vh*16/9<w)scr.style.maxWidth=Math.max(240,Math.floor(vh*16/9))+'px';}

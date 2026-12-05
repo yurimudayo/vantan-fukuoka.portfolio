@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>/* iPhone/iPad "Request Desktop Website" still honours width=device-width: lay the PC page out at desktop width and fit it to the screen */
 (function(){var n=navigator;if(/Macintosh/.test(n.userAgent)&&n.maxTouchPoints>1&&Math.min(screen.width,screen.height)<1024){var m=document.querySelector('meta[name=viewport]');if(m)m.setAttribute('content','width=1280');}})();</script>
-<script>(function(){var r=document.documentElement;if(!matchMedia('(hover:none) and (pointer:coarse) and (max-width:900px)').matches||matchMedia('(prefers-reduced-motion: reduce)').matches)return;var back=false;try{back=!!sessionStorage.getItem('v2pos');}catch(e){}r.classList.add.apply(r.classList,back?['focus','rs']:['focus','intro','introtx']);})();</script>
+<script>(function(){var r=document.documentElement;if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;var back=false;try{back=!!sessionStorage.getItem('v2pos');}catch(e){}r.classList.add.apply(r.classList,back?['focus','rs']:['focus','intro','introtx']);})();</script>
 <title>オ・ユリム ポートフォリオ｜XR・ゲーム開発（Unreal Engine・Unity）</title>
 <meta name="description" content="Unreal Engine と Unity で、ゲームと体験型コンテンツを開発しています。展示・医療分野の XR / VR / AR 作品と、担当できる授業をまとめたポートフォリオです。">
 <meta property="og:type" content="website">
@@ -23,10 +23,10 @@
 <meta name="theme-color" content="#F3F3EF">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3CradialGradient id='c' cx='.38' cy='.32' r='.75'%3E%3Cstop offset='0' stop-color='%23FBFBF7'/%3E%3Cstop offset='.55' stop-color='%23C9C8C0'/%3E%3Cstop offset='1' stop-color='%238E8D85'/%3E%3C/radialGradient%3E%3CradialGradient id='l' cx='.35' cy='.3' r='.8'%3E%3Cstop offset='0' stop-color='%23EEFF6A'/%3E%3Cstop offset='.6' stop-color='%23B9D12E'/%3E%3Cstop offset='1' stop-color='%236E7F14'/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='%23F3F3EF'/%3E%3Ccircle cx='34' cy='35' r='19' fill='url%28%23c%29'/%3E%3Ccircle cx='18' cy='18' r='10' fill='url%28%23l%29'/%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
-<link rel="preload" href="fonts/PretendardSite.woff?v=2" as="font" type="font/woff" crossorigin>
+<link rel="preload" href="fonts/PretendardSite.woff?v=3" as="font" type="font/woff" crossorigin>
 <style>
-@font-face{font-family:"Pretendard JP Variable";font-weight:45 920;font-style:normal;font-display:swap;src:url("fonts/PretendardSite.woff?v=2") format("woff-variations"),url("fonts/PretendardSite.woff?v=2") format("woff")}
-@font-face{font-family:"Pretendard Variable";font-weight:45 920;font-style:normal;font-display:swap;src:url("fonts/PretendardSite.woff?v=2") format("woff-variations"),url("fonts/PretendardSite.woff?v=2") format("woff")}
+@font-face{font-family:"Pretendard JP Variable";font-weight:45 920;font-style:normal;font-display:swap;src:url("fonts/PretendardSite.woff?v=3") format("woff-variations"),url("fonts/PretendardSite.woff?v=3") format("woff")}
+@font-face{font-family:"Pretendard Variable";font-weight:45 920;font-style:normal;font-display:swap;src:url("fonts/PretendardSite.woff?v=3") format("woff-variations"),url("fonts/PretendardSite.woff?v=3") format("woff")}
 
 /* VOICE  occasion: a darkened projection gallery of one maker's immersive works
    IDEA   a black-box exhibition: each work is a lit screen in the dark with a wall label beside it
@@ -518,13 +518,32 @@ button,a,[role=button],.pager,.pager *,dialog .nav,dialog .nav *{touch-action:ma
 .marq{touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}.marq:active{cursor:grabbing}.marq img{-webkit-user-drag:none}
 html,body{overscroll-behavior-y:none}
 
+/* first screen (all devices): title centred on screen by --cvoff (set in JS); the canvas runs up under the header */
+.cover{padding-top:max(0px,calc(24px + var(--cvoff,0px)))!important;overflow:visible}
+.cover::before,.cuez{min-height:0!important}
+#cv3d{top:calc(var(--hh,60px) * -1);height:calc(100% + var(--hh,60px))}
+header{transition:transform .55s cubic-bezier(.2,.8,.2,1),opacity .45s,filter .35s}
+/* focus: graphic only (no header, no floating buttons, no scroll button) */
+html.focus header{transform:translateY(-100%);opacity:0;pointer-events:none}
+html.focus #fab{opacity:0!important;visibility:hidden!important;transition:none!important}
+/* splash (intro) and reload in place (rs): nothing slides or fades in on the first frames */
+html.intro #cv3d,html.intro .cover > *{opacity:0!important}
+html.introtx .anim,html.introtx .pw .ch{animation-play-state:paused!important}
+html.intro .stage .mw,html.intro header,html.rs header,html.rs .stage .mw,html.rs #fab,html.rs .cue{transition:none!important}
+/* PC scroll button: pops up at the bottom once the header is in */
+.cue{position:absolute!important;left:50%!important;bottom:clamp(18px,3vh,36px)!important;top:auto!important;margin:0!important;width:auto!important;height:46px!important;display:flex!important;align-items:center;gap:8px;padding:0 18px 0 22px;border:0!important;border-radius:999px!important;background:#fff;color:var(--ink);box-shadow:0 10px 30px rgba(30,30,20,.14),0 1px 0 rgba(30,30,20,.04);text-decoration:none;transform:translateX(-50%);transition:opacity .45s ease,transform .7s cubic-bezier(.2,1.5,.35,1),box-shadow .25s}
+.cue b{font-size:12px;font-weight:700;letter-spacing:.22em}.cue svg{width:18px;height:18px;animation:cuebob 1.6s ease-in-out 1s infinite}
+.cue:hover{box-shadow:0 14px 36px rgba(30,30,20,.2)}
+html.focus .cue{opacity:0;transform:translateX(-50%) translateY(18px) scale(.86);pointer-events:none;transition:opacity .2s,transform .2s}
+@keyframes cuebob{0%,100%{transform:translateY(-2px)}50%{transform:translateY(3px)}}
+#skillsIn .sklead{max-width:none}
 /* phones: the cover is for the graphic only; the next page peeks in as a sheet */
 @media (hover:none) and (pointer:coarse) and (max-width:900px){
 html{--peek:46px}
-/* cover: graphic-only area, title centred on screen by --cvoff (set in JS) */
-html .cover{min-height:calc(100lvh - var(--hh,60px))!important;padding-top:max(0px,calc(24px + var(--cvoff,0px)))!important;overflow:visible;touch-action:none}
-html .cover::before,html .cuez{min-height:0}html .cue{display:none}
-html #cv3d{top:calc(var(--hh,60px) * -1);height:calc(100% + var(--hh,60px))}
+/* cover reaches the large viewport (iOS clips a sticky element's overflow at the small one); the sheet is pulled up over it */
+html .cover{min-height:calc(100lvh - var(--hh,60px))!important;touch-action:none}html .cue{display:none!important}
+
+
 html .stage .mw{margin-top:calc((var(--peek) + 100lvh - 100svh) * -1)}
 /* dim layer for the hint; kept inside the cover (a fixed overlay tints the iOS toolbar) */
 html .cover::after{content:"";position:absolute;left:0;right:0;top:calc(var(--hh,60px) * -1);bottom:-240px;z-index:5;background:rgb(20,20,16);opacity:0;pointer-events:none;transition:opacity .35s}
@@ -535,17 +554,9 @@ html .stage .mw::before{content:"";position:absolute;z-index:2;top:10px;left:50%
 html #hero .mw-txt{opacity:clamp(0,calc((var(--p,0) - .2) * 3),1)}
 html .stage .mw.nudge{animation:nudge 1.05s cubic-bezier(.25,.6,.35,1)}
 @keyframes nudge{0%{transform:none}17%{transform:translateY(-46px)}32%{transform:translateY(4px)}40%{transform:translateY(0)}55%{transform:translateY(-22px)}68%{transform:translateY(2px)}76%,100%{transform:none}}
-/* header */
-html header{transition:transform .55s cubic-bezier(.2,.8,.2,1),opacity .45s,filter .35s}
 html.nudging header{filter:brightness(.76);transition:filter .18s}
 /* focus: graphic only (no header, no sheet, no floating buttons) */
-html.focus header{transform:translateY(-100%);opacity:0;pointer-events:none}
 html.focus .stage .mw{transform:translateY(calc(var(--peek) + 100lvh - 100svh + 120px));transition:transform .5s cubic-bezier(.4,0,.6,1)}
-html.focus #fab{opacity:0!important;visibility:hidden!important;transition:none!important}
-/* splash (intro) and reload-in-place (rs): nothing slides or fades in on the first frames */
-html.intro #cv3d,html.intro .cover > *{opacity:0!important}
-html.introtx .anim,html.introtx .pw .ch{animation-play-state:paused!important}
-html.intro .stage .mw,html.intro header,html.rs header,html.rs .stage .mw,html.rs #fab{transition:none!important}
 }
 @media (prefers-reduced-motion:reduce){html .stage .mw.nudge{animation:none}}
 
@@ -555,6 +566,10 @@ html.intro .stage .mw,html.intro header,html.rs header,html.rs .stage .mw,html.r
 .who .nmrow > i{display:block;width:1px;height:.95em;background:var(--quiet);opacity:.6}
 .who .nmrow > span{font-size:clamp(18px,2vw,22px);letter-spacing:.02em;color:var(--ink);font-weight:500}
 .who > small{margin-top:18px!important;line-height:1.5!important}
+/* profile: narrow text column, history column starts level with the first line of the text (see alignProf) */
+#profIn > div > p{max-width:none!important;margin:0 0 1.1em!important}#profIn > div > p:last-child{margin-bottom:0!important}
+@media(min-width:761px){#profIn.two{grid-template-columns:minmax(0,.62fr) minmax(0,1.38fr);gap:clamp(40px,5.5vw,88px)}}
+#profIn h2.big{white-space:nowrap;width:max-content;position:relative;z-index:1}
 
 @media(max-width:1000px){.ex .swnote{margin-top:calc(30px - clamp(32px,4.5vw,64px) - clamp(24px,4vw,56px));margin-bottom:calc(2px - clamp(24px,4vw,56px))}}
 .curr .unit td{font-weight:700;padding-top:18px}
@@ -572,7 +587,7 @@ html.intro .stage .mw,html.intro header,html.rs header,html.rs .stage .mw,html.r
 <div class="word"><h1 class="pw" aria-label="Portfolio"><span class="ch" style="--d:0.35s">P</span><span class="ch" style="--d:0.42s">o</span><span class="ch" style="--d:0.49s">r</span><span class="ch" style="--d:0.56s">t</span><span class="ch" style="--d:0.63s">f</span><span class="ch" style="--d:0.70s">o</span><span class="ch" style="--d:0.77s">l</span><span class="ch" style="--d:0.84s">i</span><span class="ch" style="--d:0.91s">o</span></h1>
 <svg class="frame" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path d="M1 8V1H12 M88 1H99V8 M99 32V39H88 M12 39H1V32" pathLength="1"/><rect x="0.5" y="0.5" width="99" height="39" pathLength="1"/></svg></div>
 <div class="who anim" style="--d:1.2s"><div class="nmrow"><b id="cvName"></b><i aria-hidden="true"></i><span>Oh Yurim</span></div><small id="cvRole"></small></div>
-<div class="cuez"><a class="cue anim" style="--d:1.45s" href="#hero" aria-label="scroll"><span></span></a></div>
+<div class="cuez"><a class="cue" href="#hero" aria-label="scroll"><b>SCROLL</b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></a></div>
 </section>
 <section class="mw" id="hero"></section>
 </div>
@@ -645,7 +660,7 @@ ja:{lang:"ja",cover:"ゲームクライアントプログラマー\nアートも
   ["チーム制作",[["",["役割分担とレベルの統合","Notion を使った共同開発の管理","デザイナーとの連携"]]],"VR スマートケアスペース、元素の庭、願いの灯"]],
  noCpp:"Unreal Engine (Blueprint)と Unity (C#)の授業が可能です。",currH:"カリキュラム案",currNote:"募集要項の年間25週に合わせた例です（1回2コマ・100分）。4週ごとにひとつのゲームを完成させながら必要な機能を学び、最後の5週はチームで自由にゲームを企画・制作します。",week:"週",content:"内容",wk:w=>`第${w}週`,
  currUE:"例題5本＋チーム制作",currUN:"例題5本＋チーム制作",
- profH:"プロフィール",prof1:"初めて扱う技術も、プロジェクトの中で実際に手を動かしながら習得し、定められた期限までに形にしてきました。チームで取り組む際は、役割分担とルールを先に決め、それぞれの作業がひとつに自然とつながるようにしています。そして、完成したものが体験する人にどう感じられ、何を残すのかを最も大切にしています。",
+ profH:"プロフィール",prof1:"IT系のメディア工学を専攻して開発の基礎を身につけ、4年次にはニューメディア企業での4か月間のインターンシップで実務を経験しました。その後、同大学の大学院修士課程に進学し、政府機関や複数の企業との協業プロジェクトでコンテンツの制作・納品を担ってきました。さまざまなクライアントとユーザー体験について議論を重ねるなかで、コンテンツを作ること以上にHCIの観点からの考察が重要であると気づき、その成果を修士論文とSCIE論文にまとめました。\n初めて扱う技術も、プロジェクトの中で実際に手を動かしながら習得し、定められた期限までに形にしてきました。チームで取り組む際は、役割分担とルールを先に決め、それぞれの作業がひとつに自然とつながるようにしています。そして、完成したものが体験する人にどう感じられ、何を残すのかを最も大切にしています。\n修士課程在学中には、学部生を対象とした授業を2回担当しました。これまでの制作経験とノウハウを生かし、人に寄り添い、人の役に立つコンテンツをつくる人材の育成に貢献したいと考えています。",
  ltc:[["Learn","技術とトレンドを追い続け、新しいツールを自分から学ぶ"],["Think","身につけた技術をどんなコンテンツに広げられるか考える"],["Create","アイデアを実現できる形にし、完成度を高める"]],
  prof2:"研究テーマは教育用VRのUXデザインです。修士研究では、心肺蘇生（CPR）の手順を学ぶVRコンテンツを用いて、学習効果を高める設計を検証しました。",
  histH:"学歴・経歴",skillsH:"スキル",skills:[["ゲームエンジン","Unreal Engine 5 (Blueprint, UMG, Sequencer)<br>Unity (C#)"],["3D・映像","Blender, Maya<br>After Effects, Premiere Pro<br>Photoshop"]],
@@ -667,7 +682,7 @@ ko:{lang:"ko",cover:"게임 클라이언트 프로그래머\n아트까지 다루
   ["팀 제작",[["",["역할 분담과 레벨 통합","Notion을 활용한 협업 관리","디자이너와의 협업"]]],"VR 스마트돌봄스페이스, 원소의 정원, 소원등"]],
  noCpp:"Unreal Engine (Blueprint)과 Unity (C#) 수업이 가능합니다.",currH:"커리큘럼(안)",currNote:"모집공고의 연간 25주에 맞춘 예시입니다(1회 2차시·100분). 4주마다 게임 하나를 완성하며 필요한 기능을 배우고, 마지막 5주는 팀별로 원하는 게임을 기획·제작합니다.",week:"주차",content:"내용",wk:w=>`${w}주차`,
  currUE:"예제 5개 + 팀 제작",currUN:"예제 5개 + 팀 제작",
- profH:"프로필",prof1:"처음 다루는 기술도 프로젝트 속에서 직접 익히며, 정해진 기한 안에 결과물을 완성해 왔습니다. 팀으로 작업할 때는 역할 분담과 규칙을 먼저 정해, 각자의 작업이 하나로 자연스럽게 이어지도록 합니다. 그리고 완성한 결과물이 체험하는 사람에게 어떻게 느껴지고 무엇을 남길지를 가장 중요하게 생각합니다.",
+ profH:"프로필",prof1:"IT 기반의 미디어공학을 전공하며 개발의 기본기를 다졌고, 4학년 때 뉴미디어 기업에서 4개월간 인턴으로 일하며 실무를 경험했습니다. 이후 모교 대학원 석사 과정에 진학해 정부기관 및 여러 기업과의 협업 프로젝트에서 콘텐츠를 제작하고 납품해 왔습니다. 다양한 클라이언트와 사용자 경험을 논의하는 과정에서 콘텐츠를 만드는 것 이상으로 HCI 관점의 고찰이 중요하다는 것을 깨달았고, 이를 바탕으로 석사 학위 논문과 SCIE 논문을 집필했습니다.\n처음 다루는 기술도 프로젝트 속에서 직접 익히며, 정해진 기한 안에 결과물을 완성해 왔습니다. 팀으로 작업할 때는 역할 분담과 규칙을 먼저 정해, 각자의 작업이 하나로 자연스럽게 이어지도록 합니다. 그리고 완성한 결과물이 체험하는 사람에게 어떻게 느껴지고 무엇을 남길지를 가장 중요하게 생각합니다.\n석사 과정 중에는 학부생을 대상으로 두 차례 강의를 진행했습니다. 그동안 쌓아 온 제작 경험과 노하우를 바탕으로, 사람에게 친화적이고 도움이 되는 콘텐츠를 만드는 후학을 양성하는 데 기여하고 싶습니다.",
  ltc:[["Learn","기술과 트렌드를 꾸준히 따라가며 새로운 툴을 스스로 익힙니다"],["Think","익힌 기술을 어떤 콘텐츠로 넓힐 수 있을지 고민합니다"],["Create","아이디어를 실현 가능한 형태로 만들고 완성도를 높입니다"]],
  prof2:"연구 주제는 교육용 VR의 UX 디자인입니다. 석사 연구에서는 심폐소생술(CPR) 절차를 배우는 VR 콘텐츠를 통해 학습 효과를 높이는 설계를 검증했습니다.",
  histH:"학력·경력",skillsH:"스킬",skills:[["게임 엔진","Unreal Engine 5 (Blueprint, UMG, Sequencer)<br>Unity (C#)"],["3D·영상","Blender, Maya<br>After Effects, Premiere Pro<br>Photoshop"]],
@@ -901,12 +916,12 @@ function render(){document.title=lang==='ko'?'오유림 포트폴리오｜XR·�
  $('worksIn').innerHTML=`<div class="ex"><div class="exside"><h2 class="big">${U.worksH}</h2><p class="swnote"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V11m0-1.5a1.5 1.5 0 0 1 3 0V11m0-.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-1a6 6 0 0 1-4.6-2.1L4 15.6a1.5 1.5 0 0 1 2.2-2l2.8 2.4"/></svg></span><span>${U.swNote}</span></p><nav class="idx" id="idx" aria-label="${U.tilesLabel}">${groups.map(g=>`<div class="ig"><b>${g[1]}</b>${g[2].map(w=>[`w-${w.id}`,w[lang].short]).map(x=>`<a href="#${x[0]}" data-go="${x[0]}">${x[1]}</a>`).join('')}</div>`).join('')}</nav></div><div class="pieces solo">${groups.map(g=>`<section class="grp" id="g-${g[0]}">${g[2].map(piece).join('')}</section>`).join('')}<div class="pager"><button type="button" data-step="-1"><b aria-hidden="true">←</b><span></span></button><span class="cnt"></span><button type="button" data-step="1"><span></span><b aria-hidden="true">→</b></button></div></div></div>`;
  $('teachIn').innerHTML=`<h2 class="big">${U.teachH}</h2><p class="tlead">${U.noCpp}${lang==='ko'?' ':''}${U.currNote}</p>
 <div class="curr"><div class="ctabs" role="tablist">${[["UE","Unreal Engine",U.currUE],["UN","Unity",U.currUN]].map(c=>`<button type="button" role="tab" data-c="${c[0]}" aria-selected="${curTab===c[0]}">${c[1]}<span>${c[2]}</span></button>`).join("")}</div><div class="cgrid">${[["UE","Unreal Engine",U.currUE],["UN","Unity",U.currUN]].map(c=>`<div class="cpanel" role="tabpanel" data-c="${c[0]}"${curTab===c[0]?"":" hidden"}><div class="cph"><b>${c[1]}</b><span>${c[2]}</span></div>${table(CUR[lang][c[0]],U)}</div>`).join("")}</div></div>`;
- $('profIn').innerHTML=`<div><h2 class="big">${U.profH}</h2><p>${U.prof1}</p></div><div><h3 class="l2">${U.histH}</h3><ol class="time">${HIST[lang].map(h=>`<li><span class="d">${h[0]}</span><span>${h[1]}</span></li>`).join('')}</ol></div>`;
- $('skillsIn').innerHTML=`<h2 class="big">${U.skillsH}</h2><p class="tlead">${U.skillsLead}</p><div class="teach">${U.teach.map(c=>`<div><h3 class="l2">${c[0]}</h3>${c[1].map(g=>(g[0]?`<h4>${g[0]}</h4>`:'')+`<ul>${g[1].map(x=>`<li>${x}</li>`).join('')}</ul>`).join('')}<p class="from">${U.fromL}${c[2]}</p></div>`).join('')}</div>`;
+ $('profIn').innerHTML=`<div><h2 class="big">${U.profH}</h2>${U.prof1.split('\n').map(t=>`<p>${t}</p>`).join('')}</div><div><h3 class="l2">${U.histH}</h3><ol class="time">${HIST[lang].map(h=>`<li><span class="d">${h[0]}</span><span>${h[1]}</span></li>`).join('')}</ol></div>`;
+ $('skillsIn').innerHTML=`<h2 class="big">${U.skillsH}</h2><p class="tlead sklead">${U.skillsLead}</p><div class="teach">${U.teach.map(c=>`<div><h3 class="l2">${c[0]}</h3>${c[1].map(g=>(g[0]?`<h4>${g[0]}</h4>`:'')+`<ul>${g[1].map(x=>`<li>${x}</li>`).join('')}</ul>`).join('')}<p class="from">${U.fromL}${c[2]}</p></div>`).join('')}</div>`;
  $('contactIn').innerHTML=`<h2 class="big">${U.contactH}</h2><p class="clead">${U.contactP.split(/(?<=[。.])\s*/).filter(Boolean).map(t=>`<span class="sent">${t}</span>`).join(' ')}</p><div class="row"><a class="mail" href="mailto:yurimblossom@gmail.com">yurimblossom@gmail.com</a><button class="btn" id="copy" type="button">${U.copy}</button></div><div class="dl"><p class="dlh">${lang==='ko'?'포트폴리오 파일 다운로드':'ポートフォリオのダウンロード'}</p><div class="dlb">${[['pdf','PDF']].map(([x,n])=>`<a class="dlbtn" href="${x==='pptx'?'https://yurimudayo.github.io/Portfolio/':''}downloads/OhYurim_Portfolio_${lang.toUpperCase()}.${x}?v=11" download><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 19h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>${n}</span><small>7.6MB</small></a>`).join('')}</div></div>`;
  $('close').setAttribute('aria-label',U.close);$('fabMailT').textContent=U.btnContact;$('fabMail').setAttribute('aria-label',U.btnContact);$('fabTop').setAttribute('aria-label',lang==='ja'?'ページの先頭へ':'맨 위로');
  document.querySelectorAll('video.auto').forEach(n=>{const o=keep.get(n.dataset.src);if(!o)return;keep.delete(n.dataset.src);o.setAttribute('aria-label',n.getAttribute('aria-label'));o.className=n.className+(o.classList.contains('on')?' on':'');n.replaceWith(o);});keep.forEach(unload);
- watchIdx();markReveal();bindScrub();solo(curPiece,0);setSide();
+ watchIdx();markReveal();bindScrub();solo(curPiece,0);setSide();alignProf();
  document.querySelectorAll('video.auto').forEach(v=>io.observe(v));
  capOn(document);
 }
@@ -947,6 +962,13 @@ function grabPos(){try{const hb=document.querySelector('header').getBoundingClie
 function putPos(p){if(!p)return;try{let el;if(p.sel){el=document.querySelector(p.sel);if(!el)return;}else{const sec=document.getElementById(p.sec);if(!sec)return;el=sec;}for(const i of (p.path||[])){const c=el.children[i];if(!c)break;el=c;}
  const hb=document.querySelector('header').getBoundingClientRect().bottom;const y=el.getBoundingClientRect().top+scrollY-hb-p.off;
  if(Math.abs(y-scrollY)>1)scrollTo({top:y,behavior:'instant'});}catch(e){}}
+/* history heading level with the first line of the profile text when the two columns sit side by side */
+function alignProf(){const pi=$('profIn');if(!pi)return;const [l,r]=pi.children;if(!l||!r)return;r.style.paddingTop='';
+ if(getComputedStyle(pi).gridTemplateColumns.split(' ').length<2)return;const p=l.querySelector('p'),h=r.querySelector('h3');if(!p||!h)return;
+ /* layout offsets (not boxes: the reveal animation moves them) + half-leading, so the two first lines of text line up */
+ const top=n=>{const cs=getComputedStyle(n),fs=parseFloat(cs.fontSize),lh=parseFloat(cs.lineHeight)||fs*1.2;let y=0,e=n;while(e&&e!==pi){y+=e.offsetTop;e=e.offsetParent;}return y+(lh-fs)/2;};
+ r.style.paddingTop=Math.max(0,top(p)-top(h))+'px';}
+addEventListener('resize',()=>requestAnimationFrame(alignProf));(document.fonts?document.fonts.ready:Promise.resolve()).then(alignProf);
 const rvMap=new Map();
 const rvIO=new IntersectionObserver(es=>es.forEach(e=>{const L=rvMap.get(e.target)||[];if(e.isIntersecting)L.forEach(x=>x.classList.add('rvin'));else if(e.boundingClientRect.top>0)L.forEach(x=>x.classList.remove('rvin'));}),{rootMargin:'0px 0px -6% 0px',threshold:0});
 function rvWatch(el){const t=el.matches('.big')?el.closest('section'):el.matches('.gh')?el.parentElement:el;if(!rvMap.has(t)){rvMap.set(t,[]);rvIO.observe(t);}
@@ -1241,35 +1263,34 @@ if(!document.documentElement.classList.contains('introtx'))setTimeout(()=>docume
   else if((k==='ArrowUp'||k==='PageUp'||(k===' '&&e.shiftKey))&&up()){e.preventDefault();glide(0);}});
  const pv=!!window._touchSnap;
  addEventListener('touchstart',e=>{y0=(scrollY<=T()+2&&e.touches.length===1&&!(pv&&e.target.closest&&e.target.closest('.cover')))?e.touches[0].clientY:null;},{passive:true});
- /* phones: the cover is for the graphic only. the next page peeks in as a sheet that is pulled (or tapped) to go on;
-    if nobody moves on for a while it lifts twice (with the rest dimmed) to show that it can be pulled */
+ /* first screen, all devices: start with the graphic only (no header, no buttons), centred on the screen; the clay spins in from full screen,
+    the text follows, then the header comes in (phones: tap or 10s; PC: once the intro has played) */
+ const cvr=$('cover');
+ const centre=()=>{if(!cvr)return;const pw=cvr.querySelector('.pw');if(!pw)return;let off=parseFloat(root.style.getPropertyValue('--cvoff'))||0;
+  const hh=document.querySelector('header').offsetHeight;/* measured inside the cover, so it is right at any scroll position */
+  for(let k=0;k<3;k++){const w=pw.getBoundingClientRect(),c=cvr.getBoundingClientRect();off=Math.max(-24,off+(innerHeight/2-(hh+(w.top+w.bottom)/2-c.top))*2);root.style.setProperty('--cvoff',off.toFixed(1)+'px');}
+  dispatchEvent(new Event('resize'));};
+ (document.fonts?document.fonts.ready:Promise.resolve()).then(()=>requestAnimationFrame(centre));addEventListener('load',()=>{setTimeout(centre,60);setTimeout(centre,800);});
+ let fw=innerWidth,fh=innerHeight;addEventListener('resize',e=>{if(e.isTrusted&&(innerWidth!==fw||(!pv&&innerHeight!==fh))){fw=innerWidth;fh=innerHeight;root.style.setProperty('--cvoff','0px');requestAnimationFrame(centre);}});
+ let focus=root.classList.contains('focus'),auto=0,lastT=performance.now();const setF=v=>{if(focus===v)return;focus=v;root.classList.toggle('focus',v);if(!v)lastT=performance.now()+700;};
+ addEventListener('scroll',()=>{if(scrollY>8)setF(false);},{passive:true});
+ let went=false;const go=()=>{if(went||!root.classList.contains('intro'))return;went=true;centre();if(window._heroIntro)window._heroIntro(1700);
+  setTimeout(()=>root.classList.remove('intro'),120);
+  setTimeout(()=>{root.classList.remove('introtx');setTimeout(()=>root.classList.add('played'),2400);},1150);
+  auto=setTimeout(()=>setF(false),pv?10000:3600);};
+ if(root.classList.contains('intro')){(document.fonts?document.fonts.ready:Promise.resolve()).then(()=>requestAnimationFrame(go));setTimeout(go,1500);}
+ else if(focus)auto=setTimeout(()=>setF(false),pv?10000:1200);
+ /* reload in place: header etc. appear without sliding once the saved position is back */
+ if(root.classList.contains('rs'))addEventListener('load',()=>setTimeout(()=>root.classList.remove('rs'),900),{once:true});
+ /* phones: the next page peeks in as a sheet that is pulled (or tapped) to go on; a light tap on the cover flips header + sheet in and out;
+    if nobody moves on for a while the sheet lifts twice (with the rest dimmed) to show that it can be pulled */
  if(pv){hero.addEventListener('click',e=>{if(scrollY<4&&!anim&&!(e.target.closest&&e.target.closest('a,button')))glide(T());});
-  let lastT=performance.now(),shown=0,dimT=0;addEventListener('touchstart',()=>{lastT=performance.now();hero.classList.remove('nudge');root.classList.remove('nudging');},{passive:true});
-  setInterval(()=>{const n=performance.now();if(scrollY>T()/2){shown=2;return;}if(shown>=2||scrollY>4||anim||document.hidden||root.classList.contains('focus')||n-lastT<(shown?10000:4000))return;
+  let shown=0,dimT=0;addEventListener('touchstart',()=>{lastT=performance.now();hero.classList.remove('nudge');root.classList.remove('nudging');},{passive:true});
+  setInterval(()=>{const n=performance.now();if(scrollY>T()/2){shown=2;return;}if(shown>=2||scrollY>4||anim||document.hidden||focus||n-lastT<(shown?10000:4000))return;
    shown++;lastT=n;hero.classList.remove('nudge');void hero.offsetWidth;hero.classList.add('nudge');root.classList.add('nudging');clearTimeout(dimT);dimT=setTimeout(()=>root.classList.remove('nudging'),1050);},400);
   hero.addEventListener('animationend',e=>{if(e.animationName==='nudge')hero.classList.remove('nudge');});
-  /* keep the title (and so the graphic) in the middle of the screen */
-  const cvr=$('cover');
-  const centre=()=>{if(!cvr)return;const pw=cvr.querySelector('.pw');if(!pw)return;let off=parseFloat(root.style.getPropertyValue('--cvoff'))||0;
-   const hh=document.querySelector('header').offsetHeight;/* measured inside the cover, so it is right at any scroll position */
-   for(let k=0;k<3;k++){const w=pw.getBoundingClientRect(),c=cvr.getBoundingClientRect();off=Math.max(-24,off+(innerHeight/2-(hh+(w.top+w.bottom)/2-c.top))*2);root.style.setProperty('--cvoff',off.toFixed(1)+'px');}
-   dispatchEvent(new Event('resize'));};
-  (document.fonts?document.fonts.ready:Promise.resolve()).then(()=>requestAnimationFrame(centre));addEventListener('load',()=>{setTimeout(centre,60);setTimeout(centre,800);});
-  let fw=innerWidth;addEventListener('resize',e=>{if(e.isTrusted&&innerWidth!==fw){fw=innerWidth;root.style.setProperty('--cvoff','0px');requestAnimationFrame(centre);}});
-  /* focus: graphic only. a light tap flips header + sheet in and out; with no tap they come in by themselves after 10s */
-  let focus=root.classList.contains('focus'),auto=0;const setF=v=>{if(focus===v)return;focus=v;root.classList.toggle('focus',v);if(!v)lastT=performance.now()+700;};
   let td=null;cvr&&cvr.addEventListener('pointerdown',e=>{td={x:e.clientX,y:e.clientY,t:performance.now()};});
-  addEventListener('pointerup',e=>{if(!td)return;const q=td;td=null;if(scrollY<4&&performance.now()-q.t<450&&Math.hypot(e.clientX-q.x,e.clientY-q.y)<12){clearTimeout(auto);setF(!focus);}});
-  addEventListener('scroll',()=>{if(scrollY>8)setF(false);},{passive:true});
-  /* splash: nothing moves until the title is centred; then the clay starts filling the screen and spins down to size, and the text comes in after it */
-  let went=false;const go=()=>{if(went||!root.classList.contains('intro'))return;went=true;centre();if(window._heroIntro)window._heroIntro(1700);
-   setTimeout(()=>root.classList.remove('intro'),120);
-   setTimeout(()=>{root.classList.remove('introtx');setTimeout(()=>root.classList.add('played'),2400);},1150);
-   auto=setTimeout(()=>setF(false),10000);};
-  if(root.classList.contains('intro')){(document.fonts?document.fonts.ready:Promise.resolve()).then(()=>requestAnimationFrame(go));setTimeout(go,1500);}
-  else if(focus)auto=setTimeout(()=>setF(false),10000);
-  /* reload in place: header/sheet appear without sliding once the saved position is back */
-  if(root.classList.contains('rs'))addEventListener('load',()=>setTimeout(()=>root.classList.remove('rs'),900),{once:true});}
+  addEventListener('pointerup',e=>{if(!td)return;const q=td;td=null;if(scrollY<4&&performance.now()-q.t<450&&Math.hypot(e.clientX-q.x,e.clientY-q.y)<12){clearTimeout(auto);setF(!focus);}});}
  addEventListener('touchmove',e=>{if(y0==null)return;if(anim){e.preventDefault();return;}const dy=e.touches[0].clientY-y0;
   if((dy<0&&down())||(dy>0&&up()))e.preventDefault();},{passive:false});
  addEventListener('touchend',e=>{if(y0==null)return;const dy=e.changedTouches[0].clientY-y0;y0=null;if(Math.abs(dy)<24)return;

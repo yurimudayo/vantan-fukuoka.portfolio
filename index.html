@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script>/* iPhone/iPad "Request Desktop Website" still honours width=device-width: lay the PC page out at desktop width and fit it to the screen */
+(function(){var n=navigator;if(/Macintosh/.test(n.userAgent)&&n.maxTouchPoints>1&&Math.min(screen.width,screen.height)<1024){var m=document.querySelector('meta[name=viewport]');if(m)m.setAttribute('content','width=1280');}})();</script>
 <script>(function(){var r=document.documentElement;if(!matchMedia('(hover:none) and (pointer:coarse) and (max-width:900px)').matches||matchMedia('(prefers-reduced-motion: reduce)').matches)return;var back=false;try{back=!!sessionStorage.getItem('v2pos');}catch(e){}r.classList.add.apply(r.classList,back?['focus','rs']:['focus','intro','introtx']);})();</script>
 <title>オ・ユリム ポートフォリオ｜XR・ゲーム開発（Unreal Engine・Unity）</title>
 <meta name="description" content="Unreal Engine と Unity で、ゲームと体験型コンテンツを開発しています。展示・医療分野の XR / VR / AR 作品と、担当できる授業をまとめたポートフォリオです。">

@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script>(function(){var r=document.documentElement;if(!matchMedia('(hover:none) and (pointer:coarse)').matches||matchMedia('(prefers-reduced-motion: reduce)').matches)return;var back=false;try{back=!!sessionStorage.getItem('v2pos');}catch(e){}r.classList.add.apply(r.classList,back?['focus','rs']:['focus','intro','introtx']);})();</script>
 <title>オ・ユリム ポートフォリオ｜XR・ゲーム開発（Unreal Engine・Unity）</title>
 <meta name="description" content="Unreal Engine と Unity で、ゲームと体験型コンテンツを開発しています。展示・医療分野の XR / VR / AR 作品と、担当できる授業をまとめたポートフォリオです。">
 <meta property="og:type" content="website">
@@ -20,10 +21,10 @@
 <meta name="theme-color" content="#F3F3EF">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3CradialGradient id='c' cx='.38' cy='.32' r='.75'%3E%3Cstop offset='0' stop-color='%23FBFBF7'/%3E%3Cstop offset='.55' stop-color='%23C9C8C0'/%3E%3Cstop offset='1' stop-color='%238E8D85'/%3E%3C/radialGradient%3E%3CradialGradient id='l' cx='.35' cy='.3' r='.8'%3E%3Cstop offset='0' stop-color='%23EEFF6A'/%3E%3Cstop offset='.6' stop-color='%23B9D12E'/%3E%3Cstop offset='1' stop-color='%236E7F14'/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='%23F3F3EF'/%3E%3Ccircle cx='34' cy='35' r='19' fill='url%28%23c%29'/%3E%3Ccircle cx='18' cy='18' r='10' fill='url%28%23l%29'/%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
-<link rel="preload" href="fonts/PretendardSite.woff" as="font" type="font/woff" crossorigin>
+<link rel="preload" href="fonts/PretendardSite.woff?v=2" as="font" type="font/woff" crossorigin>
 <style>
-@font-face{font-family:"Pretendard JP Variable";font-weight:45 920;font-style:normal;font-display:swap;src:url("fonts/PretendardSite.woff") format("woff-variations"),url("fonts/PretendardSite.woff") format("woff")}
-@font-face{font-family:"Pretendard Variable";font-weight:45 920;font-style:normal;font-display:swap;src:url("fonts/PretendardSite.woff") format("woff-variations"),url("fonts/PretendardSite.woff") format("woff")}
+@font-face{font-family:"Pretendard JP Variable";font-weight:45 920;font-style:normal;font-display:swap;src:url("fonts/PretendardSite.woff?v=2") format("woff-variations"),url("fonts/PretendardSite.woff?v=2") format("woff")}
+@font-face{font-family:"Pretendard Variable";font-weight:45 920;font-style:normal;font-display:swap;src:url("fonts/PretendardSite.woff?v=2") format("woff-variations"),url("fonts/PretendardSite.woff?v=2") format("woff")}
 
 /* VOICE  occasion: a darkened projection gallery of one maker's immersive works
    IDEA   a black-box exhibition: each work is a lit screen in the dark with a wall label beside it
@@ -531,6 +532,43 @@ button,a,[role=button],.pager,.pager *,dialog .nav,dialog .nav *{touch-action:ma
 .marq{touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}.marq:active{cursor:grabbing}.marq img{-webkit-user-drag:none}
 html,body{overscroll-behavior-y:none}
 
+/* phones: the cover is for the graphic only; the next page peeks in as a sheet */
+@media (hover:none) and (pointer:coarse){
+html{--peek:46px}
+/* cover: graphic-only area, title centred on screen by --cvoff (set in JS) */
+html .cover{min-height:calc(100svh - var(--hh,60px) - var(--peek))!important;padding-top:max(0px,calc(24px + var(--cvoff,0px)))!important;overflow:visible;touch-action:none}
+html .cover::before,html .cuez{min-height:0}html .cue{display:none}
+html #cv3d{top:calc(var(--hh,60px) * -1);height:calc(100% + var(--hh,60px) + var(--peek) + 120px)}
+/* dim layer for the hint; kept inside the cover (a fixed overlay tints the iOS toolbar) */
+html .cover::after{content:"";position:absolute;left:0;right:0;top:calc(var(--hh,60px) * -1);bottom:calc((var(--peek) + 240px) * -1);z-index:5;background:rgb(20,20,16);opacity:0;pointer-events:none;transition:opacity .35s}
+html.nudging .cover::after{opacity:.24;transition:opacity .18s}
+/* sheet */
+html .stage .mw{border-radius:calc((1 - var(--p,0)) * 26px) calc((1 - var(--p,0)) * 26px) 0 0;box-shadow:0 -4px 16px rgba(0,0,0,.07);transition:transform .7s cubic-bezier(.2,1.25,.35,1)}
+html .stage .mw::before{content:"";position:absolute;z-index:2;top:10px;left:50%;width:38px;height:5px;margin-left:-19px;border-radius:3px;background:var(--quiet);opacity:calc(.55 - var(--p,0) * 1.5);pointer-events:none}
+html #hero .mw-txt{opacity:clamp(0,calc((var(--p,0) - .2) * 3),1)}
+html .stage .mw.nudge{animation:nudge 1.05s cubic-bezier(.25,.6,.35,1)}
+@keyframes nudge{0%{transform:none}17%{transform:translateY(-46px)}32%{transform:translateY(4px)}40%{transform:translateY(0)}55%{transform:translateY(-22px)}68%{transform:translateY(2px)}76%,100%{transform:none}}
+/* header */
+html header{transition:transform .55s cubic-bezier(.2,.8,.2,1),opacity .45s,filter .35s}
+html.nudging header{filter:brightness(.76);transition:filter .18s}
+/* focus: graphic only (no header, no sheet, no floating buttons) */
+html.focus header{transform:translateY(-100%);opacity:0;pointer-events:none}
+html.focus .stage .mw{transform:translateY(calc(var(--peek) + 180px));transition:transform .5s cubic-bezier(.4,0,.6,1)}
+html.focus #fab{opacity:0!important;visibility:hidden!important;transition:none!important}
+/* splash (intro) and reload-in-place (rs): nothing slides or fades in on the first frames */
+html.intro #cv3d,html.intro .cover > *{opacity:0!important}
+html.introtx .anim,html.introtx .pw .ch{animation-play-state:paused!important}
+html.intro .stage .mw,html.intro header,html.rs header,html.rs .stage .mw,html.rs #fab{transition:none!important}
+}
+@media (prefers-reduced-motion:reduce){html .stage .mw.nudge{animation:none}}
+
+/* cover: kicker sits on the title; name row (local | Latin) and the role as two blocks */
+.cover > .word{margin-top:2px!important;padding-top:0!important}.cover > .kicker{margin-bottom:0!important}
+.who{gap:0!important}.who .nmrow{display:flex;align-items:center;justify-content:center;gap:12px}
+.who .nmrow > i{display:block;width:1px;height:.95em;background:var(--quiet);opacity:.6}
+.who .nmrow > span{font-size:clamp(18px,2vw,22px);letter-spacing:.02em;color:var(--ink);font-weight:500}
+.who > small{margin-top:18px!important;line-height:1.5!important}
+
 @media(max-width:1000px){.ex .swnote{margin-top:calc(30px - clamp(32px,4.5vw,64px) - clamp(24px,4vw,56px));margin-bottom:calc(2px - clamp(24px,4vw,56px))}}
 .curr .unit td{font-weight:700;padding-top:18px}
 .tlead .more{display:inline;white-space:nowrap;min-height:0;padding:0;font-size:inherit;font-weight:600}
@@ -546,7 +584,7 @@ html,body{overscroll-behavior-y:none}
 <p class="kicker anim" style="--d:.15s">PLAY · BUILD · TEACH</p>
 <div class="word"><h1 class="pw" aria-label="Portfolio"><span class="ch" style="--d:0.35s">P</span><span class="ch" style="--d:0.42s">o</span><span class="ch" style="--d:0.49s">r</span><span class="ch" style="--d:0.56s">t</span><span class="ch" style="--d:0.63s">f</span><span class="ch" style="--d:0.70s">o</span><span class="ch" style="--d:0.77s">l</span><span class="ch" style="--d:0.84s">i</span><span class="ch" style="--d:0.91s">o</span></h1>
 <svg class="frame" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path d="M1 8V1H12 M88 1H99V8 M99 32V39H88 M12 39H1V32" pathLength="1"/><rect x="0.5" y="0.5" width="99" height="39" pathLength="1"/></svg></div>
-<div class="who anim" style="--d:1.2s"><b id="cvName"></b><span>Oh Yurim</span><small id="cvRole"></small></div>
+<div class="who anim" style="--d:1.2s"><div class="nmrow"><b id="cvName"></b><i aria-hidden="true"></i><span>Oh Yurim</span></div><small id="cvRole"></small></div>
 <div class="cuez"><a class="cue anim" style="--d:1.45s" href="#hero" aria-label="scroll"><span></span><i class="hand"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V11m0-1.5a1.5 1.5 0 0 1 3 0V11m0-.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-1a6 6 0 0 1-4.6-2.1L4 15.6a1.5 1.5 0 0 1 2.2-2l2.8 2.4"/></svg></i></a></div>
 </section>
 <section class="mw" id="hero"></section>
@@ -604,7 +642,7 @@ const P={garden:"media/img2/p_garden.jpg?v=1",lantern:"media/img2/p_lantern.jpg?
 const IM={ar:"media/img2/ar.jpg?v=1",garden:"media/img2/garden.jpg?v=1",lantern:"media/img2/lantern.jpg?v=1",smartcare:"media/img2/smartcare.jpg?v=1",cpr:"media/img2/cpr.jpg?v=1",iandai:"media/img2/iandai.jpg?v=1",robot:"media/img2/robot.jpg?v=1",event1:"media/img2/event1.jpg?v=1",event2:"media/img2/event2.jpg?v=1"};
 
 const UI={
-ja:{lang:"ja",cover:"XR・インタラクティブコンテンツ開発者\nUnreal Engine・Unity",nav:["プロフィール","スキル","作品","カリキュラム案","お問い合わせ"],
+ja:{lang:"ja",cover:"ゲームクライアントプログラマー\nアートも手がけるジェネラリスト",nav:["プロフィール","スキル","作品","カリキュラム案","お問い合わせ"],
  role:"Unreal Engine と Unity で、ゲームと体験型コンテンツを開発しています。",name:"オ・ユリム",tag:"",
  lead:"Unreal Engine のレベルデザイン、マテリアル、Blueprint、UMG、シーケンサーから、Unity (C#)のインタラクション、VR開発まで、実務経験を通して身につけたゲーム開発の技術を、学生が自らの手で実装できるところまで指導します。",
  btnWorks:"作品を見る",btnContact:"お問い合わせ",facts:[["Unreal","Blueprint"],["Unity","C#"],["日本語","JLPT N1"]],tilesLabel:"作品一覧",
@@ -626,7 +664,7 @@ ja:{lang:"ja",cover:"XR・インタラクティブコンテンツ開発者\nUnre
  histH:"学歴・経歴",skillsH:"スキル",skills:[["ゲームエンジン","Unreal Engine 5 (Blueprint, UMG, Sequencer)<br>Unity (C#)"],["3D・映像","Blender, Maya<br>After Effects, Premiere Pro<br>Photoshop"]],
  contactH:"お問い合わせ",contactP:"作品についてのご質問や、より詳しい情報が必要な場合は、お気軽にメールでご連絡ください。",copy:"コピー",copied:"コピーしました",copyFail:"選択してコピーしてください",close:"閉じる",
  L:{period:"期間",place:"展示・発注元",team:"チーム",role:"担当",ov:"概要",did:"担当した内容",tech:"使用技術",hard:"工夫した点",res:"成果",use:"授業での活かし方"}},
-ko:{lang:"ko",cover:"XR·인터랙티브 콘텐츠 개발자\nUnreal Engine·Unity",nav:["프로필","스킬","작품","커리큘럼(안)","문의"],
+ko:{lang:"ko",cover:"게임 클라이언트 프로그래머\n아트까지 다루는 제너럴리스트",nav:["프로필","스킬","작품","커리큘럼(안)","문의"],
  role:"Unreal Engine과 Unity로 게임과 체험형 콘텐츠를 개발합니다.",name:"오유림",tag:"",
  lead:"Unreal Engine의 레벨 디자인, 머티리얼, Blueprint, UMG, 시퀀서부터 Unity (C#) 인터랙션과 VR 개발까지, 실무 경험을 통해 익힌 게임 개발 기술을 학생이 직접 구현할 수 있을 때까지 가르칩니다.",
  btnWorks:"작품 보기",btnContact:"문의하기",facts:[["Unreal","Blueprint"],["Unity","C#"],["일본어","JLPT N1"]],tilesLabel:"작품 목록",
@@ -954,7 +992,7 @@ function bindScrub(){if(coarse&&!hintDone){hintIO.disconnect();document.querySel
  scr.addEventListener('pointerup',end);scr.addEventListener('pointercancel',end);
  scr.addEventListener('click',e=>{if(scr._noclick&&Date.now()-scr._noclick<500){e.preventDefault();e.stopImmediatePropagation();}},true);
 });}
-let lastP='';function updCover(){const c=$('cover');if(!c)return;const p=Math.min(Math.max(scrollY/(c.offsetHeight||1),0),1),v=p.toFixed(3);if(v===lastP)return;lastP=v;c.style.setProperty('--p',v);c.classList.toggle('past',p>=.75);}
+let lastP='';function updCover(){const c=$('cover');if(!c)return;const p=Math.min(Math.max(scrollY/(c.offsetHeight||1),0),1),v=p.toFixed(3);if(v===lastP)return;lastP=v;c.style.setProperty('--p',v);if(c.parentElement)c.parentElement.style.setProperty('--p',v);c.classList.toggle('past',p>=.75);}
 const stickTop=()=>{const h=document.querySelector('header').offsetHeight;const ix=$('idx');return h+(ix&&getComputedStyle(ix).display==='flex'?ix.offsetHeight:0);};
 function updIdx(){ticking=false;} /* works show one piece at a time: the index is driven by solo() */
 function updFab(){const hero=$('hero'),c=$('contact');const pastHero=hero.getBoundingClientRect().bottom<80;const atContact=c.getBoundingClientRect().top<innerHeight*0.75;
@@ -995,7 +1033,7 @@ const gl=cv.getContext('webgl',{alpha:true,premultipliedAlpha:true,antialias:fal
 const fine=matchMedia('(hover:hover) and (pointer:fine)').matches;
 const VS='attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
 const FS=`precision highp float;
-uniform sampler2D uTx;uniform vec2 uRes,uC;uniform float uS,uT,uBurst,uPa,uMode,uL2;uniform vec3 uP;uniform mat3 uR;
+uniform sampler2D uTx;uniform vec2 uRes,uC;uniform float uS,uT,uBurst,uPa,uMode,uL2,uShd,uLit,uShY;uniform vec3 uSh;uniform vec3 uP;uniform mat3 uR;
 float smin(float a,float b,float k,out float h){h=clamp(.5+.5*(b-a)/k,0.,1.);return mix(b,a,h)-k*h*(1.-h);}
 float sminf(float a,float b,float k){float h;return smin(a,b,k,h);}
 float sdRB(vec3 p,vec3 b,float r){vec3 q=abs(p)-b;return length(max(q,0.))+min(max(q.x,max(q.y,q.z)),0.)-r;}
@@ -1032,7 +1070,7 @@ vec3 env(vec3 r){float y=r.y;
  return c;}
 void main(){vec2 p=(gl_FragCoord.xy-uC)/uS;
  vec3 ro=vec3(0.,0.,4.);vec3 rd=normalize(vec3(p,-4.));
- float sh=(1.-step(.5,uMode))*.05*exp(-(p.x*p.x/1.5+((p.y+1.62)/.17)*((p.y+1.62)/.17))*1.6);
+ vec2 sp0=vec2((p.x-uSh.x)/uSh.y,(p.y+uShY)/mix(.17,.21,uLit));float sh=uSh.z*(1.-step(.5,uMode))*(mix(.05,.13,uLit)*exp(-(sp0.x*sp0.x/1.5+sp0.y*sp0.y)*1.6)+uLit*.09*exp(-(sp0.x*sp0.x/.5+sp0.y*sp0.y*1.6)*3.));
  float b=dot(ro,rd),c=dot(ro,ro)-2.05*2.05,h=b*b-c;
  if(h<0.){gl_FragColor=vec4(0.,0.,0.,sh);return;}
  h=sqrt(h);float t=max(-b-h,0.),tE=-b+h;
@@ -1044,12 +1082,12 @@ void main(){vec2 p=(gl_FragCoord.xy-uC)/uS;
  float fr=pow(1.-max(dot(n,v),0.),4.);
  float ao=clamp(map(q+n*.25).x/.25,0.,1.);
  vec3 Lm=normalize(vec3(.45,.8,.55));float ld=dot(n,Lm);float wd=max(ld*.5+.5,0.);float amb=mix(.86,1.,n.y*.5+.5);
- float sp=pow(max(dot(r,Lm),0.),10.)*.05;
- vec3 base=mix(vec3(.925,.925,.896),vec3(.982,.982,.968),smoothstep(.3,.7,mm.z));
- vec3 ch=base*(.68*amb+.42*wd*wd)*(.66+.34*ao)+sp;
+ float sp=0.;
+ vec3 base=mix(vec3(.95,.95,.925),vec3(.995,.995,.982),smoothstep(.3,.7,mm.z));
+ vec3 ch=base*(.8*amb+.24*wd)*(.84+.16*ao)+sp;
  ch=mix(ch,ch*vec3(.975,.975,.955),smoothstep(.2,-.3,ld));
  vec3 L=normalize(vec3(.45,.8,.55));float df=max(dot(n,L),0.);
- vec3 lm=vec3(.85,.96,.3)*(.56*amb+.5*wd*wd)*(.7+.3*ao)+sp;
+ vec3 lm=vec3(.86,.96,.4)*(.74*amb+.3*wd)*(.86+.14*ao)+sp;
  vec3 col=mix(ch,lm,smoothstep(.4,.6,mm.y));
  vec4 tx=texture2D(uTx,gl_FragCoord.xy/uRes);float tA=clamp(tx.r,0.,1.),tB=clamp(tx.g,0.,1.);
  float lmw=smoothstep(.4,.6,mm.y);
@@ -1063,7 +1101,7 @@ const vs=sh(gl.VERTEX_SHADER,VS),fs=sh(gl.FRAGMENT_SHADER,FS);if(!vs||!fs)return
 const pr=gl.createProgram();gl.attachShader(pr,vs);gl.attachShader(pr,fs);gl.linkProgram(pr);if(!gl.getProgramParameter(pr,gl.LINK_STATUS))return;gl.useProgram(pr);
 const buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
 const la=gl.getAttribLocation(pr,'a');gl.enableVertexAttribArray(la);gl.vertexAttribPointer(la,2,gl.FLOAT,false,0,0);
-const U={};['uRes','uC','uS','uT','uBurst','uPa','uP','uR','uMode','uTx','uL2'].forEach(k=>U[k]=gl.getUniformLocation(pr,k));
+const U={};['uRes','uC','uS','uT','uBurst','uPa','uP','uR','uMode','uTx','uL2','uShd','uSh','uLit','uShY'].forEach(k=>U[k]=gl.getUniformLocation(pr,k));
 gl.clearColor(0,0,0,0);
 const tcv=document.createElement('canvas'),tctx=tcv.getContext('2d');const tex=gl.createTexture();gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,tex);
 gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
@@ -1071,7 +1109,7 @@ gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);gl.pixelStorei(gl.UNPACK_PREMULTIPLY
 let tsig='';const kk=cover.querySelector('.kicker');
 const split=el=>{if(!el||!el.textContent.trim()||el.querySelector('.kc'))return;const t=el.textContent;el.setAttribute('aria-label',t.replace(/\n/g,' '));
  el.innerHTML=t.split('\n').map(line=>[...line].map(c=>`<span class="kc" aria-hidden="true">${c===' '?'&nbsp;':c.replace(/&/g,'&amp;').replace(/</g,'&lt;')}</span>`).join('')).join('<br>');};
-let chs=[];const collect=()=>{[kk,...cover.querySelectorAll('.who > *')].forEach(split);chs=[...cover.querySelectorAll('.pw .ch, .kicker .kc, .who .kc')];};
+let chs=[];const collect=()=>{[kk,...cover.querySelectorAll('.who > *:not(.nmrow), .who .nmrow > b, .who .nmrow > span')].forEach(split);chs=[...cover.querySelectorAll('.pw .ch, .kicker .kc, .who .kc')];};
 function textTex(force){collect();const r=cv.getBoundingClientRect();const rs=chs.map(s=>{const b=s.getBoundingClientRect();return [b.left-r.left,b.top-r.top,b.width,b.height,+getComputedStyle(s).opacity];});
  const sig=cv.width+'x'+cv.height+rs.map(a=>a.map(v=>v.toFixed(1)).join(',')).join(';');if(!force&&sig===tsig)return;tsig=sig;txHot=Math.max(txHot,performance.now()+400);/* still changing (intro, fades): keep reading every frame */
  if(tcv.width!==cv.width||tcv.height!==cv.height){tcv.width=cv.width;tcv.height=cv.height;}
@@ -1097,12 +1135,17 @@ function mat(){const cyw=Math.cos(yaw+ty),syw=Math.sin(yaw+ty),cp=Math.cos(pitch
 /* the title texture only needs re-reading while the intro plays or right after scroll/resize; otherwise skip the per-character layout reads */
 let txLast=0,txHot=performance.now()+4500;addEventListener('scroll',()=>{txHot=Math.max(txHot,performance.now()+250);},{passive:true});addEventListener('resize',()=>{txHot=performance.now()+600;});
 if(document.fonts)document.fonts.ready.then(()=>{txHot=performance.now()+600;});document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('.lang'))txHot=performance.now()+1500;});
-function draw(){const nw=performance.now();if(nw<txHot||nw-txLast>1000){txLast=nw;textTex();}gl.clear(gl.COLOR_BUFFER_BIT);
- gl.uniform2f(U.uRes,cv.width,cv.height);gl.uniform2f(U.uC,cx,cy);gl.uniform1f(U.uS,S);gl.uniform1f(U.uT,t);gl.uniform1f(U.uBurst,burst);
- gl.uniform1f(U.uPa,pa);gl.uniform1f(U.uL2,fine?0:1);gl.uniform3f(U.uP,P[0],P[1],P[2]);gl.uniformMatrix3fv(U.uR,false,mat());
+/* intro: the clay starts huge (filling the screen) and spins down to its size */
+let iT0=0,iD=0;const IZ=5;window._heroIntro=d=>{d*=1.35;if(calm)return;iT0=performance.now();iD=d;start();};
+const introE=()=>{if(!iD)return 1;const k=Math.min(1,(performance.now()-iT0)/iD);if(k>=1)iD=0;return 1-Math.pow(1-k,3);};
+function draw(){const nw=performance.now();const ie=introE(),zS=S*(1+(IZ-1)*(1-ie));if(nw<txHot||nw-txLast>1000){txLast=nw;textTex();}gl.clear(gl.COLOR_BUFFER_BIT);
+ gl.uniform2f(U.uRes,cv.width,cv.height);gl.uniform2f(U.uC,cx,cy);gl.uniform1f(U.uS,zS);gl.uniform1f(U.uT,t);gl.uniform1f(U.uBurst,burst);
+ gl.uniform1f(U.uPa,pa);gl.uniform1f(U.uL2,fine?0:1);{/* ground shadow follows the form: its width tracks the cube's footprint as it turns, it slides with the sway, and it only fades in once the intro has landed */
+ const PV=(!fine),Y=yaw+ty,w=(Math.abs(Math.cos(Y))+Math.abs(Math.sin(Y)))/1.4142,xo=(PV?-.2:0)+Math.sin(Y)*(PV?.07:.12)+(ty||0)*(PV?.18:.25),al=(.75+.25*Math.cos(pitch+tp))*Math.pow(ie,4)*(1+.25*(w-.85));
+ gl.uniform1f(U.uShY,(!fine)?1.58:1.62);gl.uniform1f(U.uLit,(!fine)?1:0);gl.uniform3f(U.uSh,xo,PV?.5+.22*w:.78+.42*w,PV?al*.62:al);}gl.uniform3f(U.uP,P[0],P[1],P[2]);gl.uniformMatrix3fv(U.uR,false,mat());
  if(fx){gl.uniform1f(U.uMode,1);gl.drawArrays(gl.TRIANGLES,0,3);fx.clearRect(0,0,cf.width,cf.height);fx.drawImage(cv,0,0);gl.clear(gl.COLOR_BUFFER_BIT);}
  gl.uniform1f(U.uMode,0);gl.drawArrays(gl.TRIANGLES,0,3);}
-function step(dt){t+=dt;
+function step(dt){t+=dt;if(iD){const k=Math.min(1,(performance.now()-iT0)/iD),r=(1-k)*(1-k);yaw+=dt*11*r;pitch+=dt*3.2*r*Math.cos(k*5);}
  if(!down){vy+=(.32-vy)*Math.min(1,dt*1.2);vp+=(0-vp)*Math.min(1,dt*2);pitch+=(-.25-pitch)*Math.min(1,dt*.8);}
  yaw+=vy*dt;pitch+=vp*dt;pitch=Math.max(-1.2,Math.min(1.2,pitch));
  if(!fine&&!tilt&&!down){ty=Math.sin(t*.5)*.35;tp=Math.cos(t*.37)*.18;}
@@ -1149,7 +1192,7 @@ draw();
  const chk=()=>{tk=0;const r=w.getBoundingClientRect(),vh=innerHeight;const want=r.top<vh*.62&&r.bottom>vh*.4;if(want!==on){on=want;root.classList.toggle('cine',on);}};
  addEventListener('scroll',()=>{if(!tk)tk=requestAnimationFrame(chk);},{passive:true});addEventListener('resize',chk);chk();})();
 
-setTimeout(()=>document.documentElement.classList.add('played'),2400);
+if(!document.documentElement.classList.contains('introtx'))setTimeout(()=>document.documentElement.classList.add('played'),2400);
 /* card strip: flows left like water; every couple of seconds it springs forward so the next card lands in the centre, then keeps drifting */
 (function(){if(calm)return;let x=null,from=0,to=0,t0=0,stepping=false,last=0,next=0,hold=false,vis=true,drag=null,moved=false;const D=700,GAP=1500,V=16;
  const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
@@ -1209,7 +1252,37 @@ setTimeout(()=>document.documentElement.classList.add('played'),2400);
  addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('input,textarea,select'))return;const k=e.key;
   if((k==='ArrowDown'||k==='PageDown'||(k===' '&&!e.shiftKey))&&down()){e.preventDefault();glide(T());}
   else if((k==='ArrowUp'||k==='PageUp'||(k===' '&&e.shiftKey))&&up()){e.preventDefault();glide(0);}});
- addEventListener('touchstart',e=>{y0=(scrollY<=T()+2&&e.touches.length===1)?e.touches[0].clientY:null;},{passive:true});
+ const pv=!!window._touchSnap;
+ addEventListener('touchstart',e=>{y0=(scrollY<=T()+2&&e.touches.length===1&&!(pv&&e.target.closest&&e.target.closest('.cover')))?e.touches[0].clientY:null;},{passive:true});
+ /* phones: the cover is for the graphic only. the next page peeks in as a sheet that is pulled (or tapped) to go on;
+    if nobody moves on for a while it lifts twice (with the rest dimmed) to show that it can be pulled */
+ if(pv){hero.addEventListener('click',e=>{if(scrollY<4&&!anim&&!(e.target.closest&&e.target.closest('a,button')))glide(T());});
+  let lastT=performance.now(),shown=0,dimT=0;addEventListener('touchstart',()=>{lastT=performance.now();hero.classList.remove('nudge');root.classList.remove('nudging');},{passive:true});
+  setInterval(()=>{const n=performance.now();if(scrollY>T()/2){shown=2;return;}if(shown>=2||scrollY>4||anim||document.hidden||root.classList.contains('focus')||n-lastT<(shown?10000:4000))return;
+   shown++;lastT=n;hero.classList.remove('nudge');void hero.offsetWidth;hero.classList.add('nudge');root.classList.add('nudging');clearTimeout(dimT);dimT=setTimeout(()=>root.classList.remove('nudging'),1050);},400);
+  hero.addEventListener('animationend',e=>{if(e.animationName==='nudge')hero.classList.remove('nudge');});
+  /* keep the title (and so the graphic) in the middle of the screen */
+  const cvr=$('cover');
+  const centre=()=>{if(!cvr)return;const pw=cvr.querySelector('.pw');if(!pw)return;let off=parseFloat(root.style.getPropertyValue('--cvoff'))||0;
+   const hh=document.querySelector('header').offsetHeight;/* measured inside the cover, so it is right at any scroll position */
+   for(let k=0;k<3;k++){const w=pw.getBoundingClientRect(),c=cvr.getBoundingClientRect();off=Math.max(-24,off+(innerHeight/2-(hh+(w.top+w.bottom)/2-c.top))*2);root.style.setProperty('--cvoff',off.toFixed(1)+'px');}
+   dispatchEvent(new Event('resize'));};
+  (document.fonts?document.fonts.ready:Promise.resolve()).then(()=>requestAnimationFrame(centre));addEventListener('load',()=>{setTimeout(centre,60);setTimeout(centre,800);});
+  let fw=innerWidth;addEventListener('resize',e=>{if(e.isTrusted&&innerWidth!==fw){fw=innerWidth;root.style.setProperty('--cvoff','0px');requestAnimationFrame(centre);}});
+  /* focus: graphic only. a light tap flips header + sheet in and out; with no tap they come in by themselves after 10s */
+  let focus=root.classList.contains('focus'),auto=0;const setF=v=>{if(focus===v)return;focus=v;root.classList.toggle('focus',v);if(!v)lastT=performance.now()+700;};
+  let td=null;cvr&&cvr.addEventListener('pointerdown',e=>{td={x:e.clientX,y:e.clientY,t:performance.now()};});
+  addEventListener('pointerup',e=>{if(!td)return;const q=td;td=null;if(scrollY<4&&performance.now()-q.t<450&&Math.hypot(e.clientX-q.x,e.clientY-q.y)<12){clearTimeout(auto);setF(!focus);}});
+  addEventListener('scroll',()=>{if(scrollY>8)setF(false);},{passive:true});
+  /* splash: nothing moves until the title is centred; then the clay starts filling the screen and spins down to size, and the text comes in after it */
+  let went=false;const go=()=>{if(went||!root.classList.contains('intro'))return;went=true;centre();if(window._heroIntro)window._heroIntro(1700);
+   setTimeout(()=>root.classList.remove('intro'),120);
+   setTimeout(()=>{root.classList.remove('introtx');setTimeout(()=>root.classList.add('played'),2400);},1150);
+   auto=setTimeout(()=>setF(false),10000);};
+  if(root.classList.contains('intro')){(document.fonts?document.fonts.ready:Promise.resolve()).then(()=>requestAnimationFrame(go));setTimeout(go,1500);}
+  else if(focus)auto=setTimeout(()=>setF(false),10000);
+  /* reload in place: header/sheet appear without sliding once the saved position is back */
+  if(root.classList.contains('rs'))addEventListener('load',()=>setTimeout(()=>root.classList.remove('rs'),900),{once:true});}
  addEventListener('touchmove',e=>{if(y0==null)return;if(window._heroSpin){return;}if(anim){e.preventDefault();return;}const dy=e.touches[0].clientY-y0;
   if((dy<0&&down())||(dy>0&&up()))e.preventDefault();},{passive:false});
  addEventListener('touchend',e=>{if(y0==null)return;const dy=e.changedTouches[0].clientY-y0;y0=null;if(window._heroSpin||Math.abs(dy)<24)return;
@@ -1239,7 +1312,7 @@ setTimeout(()=>document.documentElement.classList.add('played'),2400);
  addEventListener('touchend',()=>{if(!('onscrollend' in window)){clearTimeout(st);st=setTimeout(settle,260);}},{passive:true});
 })();
 (function(){if('scrollRestoration' in history)history.scrollRestoration='manual';const K='v2pos';
- const save=()=>{try{const hb=document.querySelector('header').getBoundingClientRect().bottom;const secs=[...document.querySelectorAll('main > section, .stage > section')];
+ const save=()=>{try{const hb=document.querySelector('header').offsetHeight;const secs=[...document.querySelectorAll('main > section, .stage > section')];
   let s=secs.find(x=>x.getBoundingClientRect().bottom>hb+1);if(!s||scrollY<4){sessionStorage.removeItem(K);return;}
   const el=s.id==='works'&&curPiece&&$(curPiece)?$(curPiece):s;
   sessionStorage.setItem(K,JSON.stringify({id:el.id,off:el.getBoundingClientRect().top-hb,piece:curPiece}));}catch(e){}};
@@ -1247,7 +1320,7 @@ setTimeout(()=>document.documentElement.classList.add('played'),2400);
  let svT=0;addEventListener('scroll',()=>{clearTimeout(svT);svT=setTimeout(save,220);},{passive:true});addEventListener('resize',()=>{clearTimeout(svT);svT=setTimeout(save,400);});
  let p=null;try{p=JSON.parse(sessionStorage.getItem(K)||'null');}catch(e){}
  if(p)window._noSnap=performance.now()+2500;
- const go=()=>{if(!p)return;if(p.piece&&$(p.piece)&&p.piece!==curPiece)solo(p.piece,0);const s=$(p.id);if(!s)return;const hb=document.querySelector('header').getBoundingClientRect().bottom;const y=s.getBoundingClientRect().top+scrollY-hb-p.off;
+ const go=()=>{if(!p)return;if(p.piece&&$(p.piece)&&p.piece!==curPiece)solo(p.piece,0);const s=$(p.id);if(!s)return;const hb=document.querySelector('header').offsetHeight;const y=s.getBoundingClientRect().top+scrollY-hb-p.off;
   if(y>document.documentElement.scrollHeight-innerHeight+1)return;/* page not tall enough yet: wait for the next pass instead of landing at the bottom */
   if(Math.abs(y-scrollY)>1)scrollTo({top:y,behavior:'instant'});};
  try{go();}catch(e){}

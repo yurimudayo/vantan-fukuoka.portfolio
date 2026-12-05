@@ -590,7 +590,7 @@ html.focus .stage .mw{transform:translateY(calc(var(--peek) + 100lvh - 100svh + 
 /* PC: works is one page; the side menu switches works, so no previous/next buttons */
 @media not all and (hover:none) and (pointer:coarse) and (max-width:900px){.pieces.solo .pager{display:none!important}}
 /* phones, works: same spacing as the other sections (title → menu, work → buttons) */
-@media (hover:none) and (pointer:coarse) and (max-width:900px){#works h2.big{margin-bottom:8px!important}.pieces.solo .pager{margin-top:32px!important}}
+@media (hover:none) and (pointer:coarse) and (max-width:900px){#works h2.big{margin-bottom:8px!important}.pieces.solo .piece{padding-bottom:0!important}.pieces.solo .pager{margin-top:20px!important}}
 
 @media(max-width:1000px){.ex .swnote{margin-top:calc(30px - clamp(32px,4.5vw,64px) - clamp(24px,4vw,56px));margin-bottom:calc(2px - clamp(24px,4vw,56px))}}
 .curr .unit td{font-weight:700;padding-top:18px}
@@ -965,7 +965,7 @@ let svhP=null;function steadyH(){if(!svhP){svhP=document.createElement('div');sv
 function soloFit(){const box=document.querySelector('.pieces.solo'),el=curPiece&&$(curPiece);if(!box||!el)return;const g=pieceGap(),H=steadyH()-stTop()-2*g;/* phones: no screen-high stage (the open work no longer docks as a page), so spacing matches the other sections */box.style.minHeight=matchMedia('(hover:none) and (pointer:coarse) and (max-width:900px)').matches?'':H+'px';
  const scr=el.querySelector('.scr'),pg=box.querySelector('.pager');if(!scr||!pg)return;scr.style.maxWidth='';
  const used=el.getBoundingClientRect().height-scr.getBoundingClientRect().height+pg.getBoundingClientRect().height+parseFloat(getComputedStyle(pg).marginTop||0);
- const vh=H-used,w=box.getBoundingClientRect().width;if(vh*16/9<w)scr.style.maxWidth=Math.max(240,Math.floor(vh*16/9))+'px';}
+ const vh=H-used,w=box.getBoundingClientRect().width;/* phones: the page scrolls, so the video always takes the full width */if(!box.style.minHeight)return;if(vh*16/9<w)scr.style.maxWidth=Math.max(240,Math.floor(vh*16/9))+'px';}
 let fitW=innerWidth,fitH=0;addEventListener('resize',()=>{const h=steadyH();if(innerWidth!==fitW||h!==fitH){fitW=innerWidth;fitH=h;soloFit();}});
 function soloStep(d){const ps=[...document.querySelectorAll('.pieces.solo .piece')];const i=ps.findIndex(p=>p.id===curPiece);const j=(i+d+ps.length)%ps.length;if(j===i)return;solo(ps[j].id,d);soloView();}
 /* keep the shown work in view after switching: if its top has scrolled off (or sits low), bring it up under the sticky bars */

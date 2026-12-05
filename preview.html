@@ -3,7 +3,7 @@
 <head><meta name="robots" content="noindex">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<script>(function(){var r=document.documentElement;if(!r.classList.contains('peekv')||!matchMedia('(hover:none) and (pointer:coarse)').matches||matchMedia('(prefers-reduced-motion: reduce)').matches)return;try{if(sessionStorage.getItem('v2pos'))return;}catch(e){}r.classList.add('focus','intro','introtx');})();</script>
+<script>(function(){var r=document.documentElement;if(!r.classList.contains('peekv')||!matchMedia('(hover:none) and (pointer:coarse)').matches||matchMedia('(prefers-reduced-motion: reduce)').matches)return;var back=false;try{back=!!sessionStorage.getItem('v2pos');}catch(e){}r.classList.add.apply(r.classList,back?['focus','rs']:['focus','intro','introtx']);})();</script>
 <title>オ・ユリム ポートフォリオ｜XR・ゲーム開発（Unreal Engine・Unity）</title>
 <meta name="description" content="Unreal Engine と Unity で、ゲームと体験型コンテンツを開発しています。展示・医療分野の XR / VR / AR 作品と、担当できる授業をまとめたポートフォリオです。">
 <meta property="og:type" content="website">
@@ -532,32 +532,35 @@ button,a,[role=button],.pager,.pager *,dialog .nav,dialog .nav *{touch-action:ma
 .marq{touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}.marq:active{cursor:grabbing}.marq img{-webkit-user-drag:none}
 html,body{overscroll-behavior-y:none}
 
-/* preview (html.peekv, phones): the next page peeks in; the cover is for the graphic only */
+/* phones (html.peekv): the cover is for the graphic only; the next page peeks in as a sheet */
 @media (hover:none) and (pointer:coarse){
 html.peekv{--peek:46px}
-html.peekv .cover{min-height:calc(100svh - var(--hh,60px) - var(--peek))!important;touch-action:none}
-html.peekv #hero .mw-txt{opacity:clamp(0,calc((var(--p,0) - .2) * 3),1)}html.peekv .cue{display:none}
-html.peekv .cover{overflow:visible}
+/* cover: graphic-only area, title centred on screen by --cvoff (set in JS) */
+html.peekv .cover{min-height:calc(100svh - var(--hh,60px) - var(--peek))!important;padding-top:max(0px,calc(24px + var(--cvoff,0px)))!important;overflow:visible;touch-action:none}
+html.peekv .cover::before,html.peekv .cuez{min-height:0}html.peekv .cue{display:none}
 html.peekv #cv3d{top:calc(var(--hh,60px) * -1);height:calc(100% + var(--hh,60px) + var(--peek) + 120px)}
-html.peekv.intro #cv3d,html.peekv.intro .cover > *{opacity:0!important}
-html.peekv.introtx .anim,html.peekv.introtx .pw .ch{animation-play-state:paused!important}
-html.peekv .cover{padding-top:max(0px,calc(24px + var(--cvoff,0px)))!important}
-html.peekv header{transition:transform .55s cubic-bezier(.2,.8,.2,1),opacity .45s}
-html.peekv.focus header{transform:translateY(-100%);opacity:0;pointer-events:none}
-html.peekv .stage .mw{transition:transform .7s cubic-bezier(.2,1.25,.35,1)}
-html.peekv.focus .stage .mw{transform:translateY(calc(var(--peek) + 180px));transition:transform .5s cubic-bezier(.4,0,.6,1)}html.peekv .cuez{min-height:0}html.peekv .cover::before{min-height:0}
-html.peekv .stage .mw{border-radius:calc((1 - var(--p,0)) * 26px) calc((1 - var(--p,0)) * 26px) 0 0;box-shadow:0 -4px 16px rgba(0,0,0,.07)}
-html.peekv .stage .mw::before{content:"";position:absolute;z-index:2;top:10px;left:50%;width:38px;height:5px;margin-left:-19px;border-radius:3px;background:var(--quiet);opacity:calc(.55 - var(--p,0) * 1.5);pointer-events:none}
-html.peekv .stage .mw.nudge{animation:nudge 1.05s cubic-bezier(.25,.6,.35,1)}
+/* dim layer for the hint; kept inside the cover (a fixed overlay tints the iOS toolbar) */
 html.peekv .cover::after{content:"";position:absolute;left:0;right:0;top:calc(var(--hh,60px) * -1);bottom:calc((var(--peek) + 240px) * -1);z-index:5;background:rgb(20,20,16);opacity:0;pointer-events:none;transition:opacity .35s}
 html.peekv.nudging .cover::after{opacity:.24;transition:opacity .18s}
+/* sheet */
+html.peekv .stage .mw{border-radius:calc((1 - var(--p,0)) * 26px) calc((1 - var(--p,0)) * 26px) 0 0;box-shadow:0 -4px 16px rgba(0,0,0,.07);transition:transform .7s cubic-bezier(.2,1.25,.35,1)}
+html.peekv .stage .mw::before{content:"";position:absolute;z-index:2;top:10px;left:50%;width:38px;height:5px;margin-left:-19px;border-radius:3px;background:var(--quiet);opacity:calc(.55 - var(--p,0) * 1.5);pointer-events:none}
+html.peekv #hero .mw-txt{opacity:clamp(0,calc((var(--p,0) - .2) * 3),1)}
+html.peekv .stage .mw.nudge{animation:nudge 1.05s cubic-bezier(.25,.6,.35,1)}
+@keyframes nudge{0%{transform:none}17%{transform:translateY(-46px)}32%{transform:translateY(4px)}40%{transform:translateY(0)}55%{transform:translateY(-22px)}68%{transform:translateY(2px)}76%,100%{transform:none}}
+/* header */
 html.peekv header{transition:transform .55s cubic-bezier(.2,.8,.2,1),opacity .45s,filter .35s}
 html.peekv.nudging header{filter:brightness(.76);transition:filter .18s}
-@keyframes nudge{0%{transform:none}17%{transform:translateY(-46px)}32%{transform:translateY(4px)}40%{transform:translateY(0)}55%{transform:translateY(-22px)}68%{transform:translateY(2px)}76%,100%{transform:none}}
+/* focus: graphic only (no header, no sheet, no floating buttons) */
+html.peekv.focus header{transform:translateY(-100%);opacity:0;pointer-events:none}
+html.peekv.focus .stage .mw{transform:translateY(calc(var(--peek) + 180px));transition:transform .5s cubic-bezier(.4,0,.6,1)}
+html.peekv.focus #fab{opacity:0!important;visibility:hidden!important;transition:none!important}
+/* splash (intro) and reload-in-place (rs): nothing slides or fades in on the first frames */
+html.peekv.intro #cv3d,html.peekv.intro .cover > *{opacity:0!important}
+html.peekv.introtx .anim,html.peekv.introtx .pw .ch{animation-play-state:paused!important}
+html.peekv.intro .stage .mw,html.peekv.intro header,html.peekv.rs header,html.peekv.rs .stage .mw,html.peekv.rs #fab{transition:none!important}
 }
 @media (prefers-reduced-motion:reduce){html.peekv .stage .mw.nudge{animation:none}}
-html.peekv.intro .stage .mw{transition:none!important}
-html.peekv.intro #fab,html.peekv.focus #fab{opacity:0!important;visibility:hidden!important;transition:none!important}
 
 /* cover: kicker sits on the title; name row (local | Latin) and the role as two blocks */
 .cover > .word{margin-top:2px!important;padding-top:0!important}.cover > .kicker{margin-bottom:0!important}
@@ -1139,7 +1142,7 @@ function draw(){const nw=performance.now();const ie=introE(),zS=S*(1+(IZ-1)*(1-i
  gl.uniform2f(U.uRes,cv.width,cv.height);gl.uniform2f(U.uC,cx,cy);gl.uniform1f(U.uS,zS);gl.uniform1f(U.uT,t);gl.uniform1f(U.uBurst,burst);
  gl.uniform1f(U.uPa,pa);gl.uniform1f(U.uL2,fine?0:1);{/* ground shadow follows the form: its width tracks the cube's footprint as it turns, it slides with the sway, and it only fades in once the intro has landed */
  const PV=(!fine&&document.documentElement.classList.contains('peekv')),Y=yaw+ty,w=(Math.abs(Math.cos(Y))+Math.abs(Math.sin(Y)))/1.4142,xo=(PV?-.2:0)+Math.sin(Y)*(PV?.07:.12)+(ty||0)*(PV?.18:.25),al=(.75+.25*Math.cos(pitch+tp))*Math.pow(ie,4)*(1+.25*(w-.85));
- gl.uniform1f(U.uShY,window._shY||((!fine&&document.documentElement.classList.contains('peekv'))?1.58:1.62));gl.uniform1f(U.uLit,(!fine&&document.documentElement.classList.contains('peekv'))?1:0);gl.uniform3f(U.uSh,xo,PV?.5+.22*w:.78+.42*w,PV?al*(window._shA||.62):al);}gl.uniform3f(U.uP,P[0],P[1],P[2]);gl.uniformMatrix3fv(U.uR,false,mat());
+ gl.uniform1f(U.uShY,(!fine&&document.documentElement.classList.contains('peekv'))?1.58:1.62);gl.uniform1f(U.uLit,(!fine&&document.documentElement.classList.contains('peekv'))?1:0);gl.uniform3f(U.uSh,xo,PV?.5+.22*w:.78+.42*w,PV?al*.62:al);}gl.uniform3f(U.uP,P[0],P[1],P[2]);gl.uniformMatrix3fv(U.uR,false,mat());
  if(fx){gl.uniform1f(U.uMode,1);gl.drawArrays(gl.TRIANGLES,0,3);fx.clearRect(0,0,cf.width,cf.height);fx.drawImage(cv,0,0);gl.clear(gl.COLOR_BUFFER_BIT);}
  gl.uniform1f(U.uMode,0);gl.drawArrays(gl.TRIANGLES,0,3);}
 function step(dt){t+=dt;if(iD){const k=Math.min(1,(performance.now()-iT0)/iD),r=(1-k)*(1-k);yaw+=dt*11*r;pitch+=dt*3.2*r*Math.cos(k*5);}
@@ -1251,22 +1254,23 @@ if(!document.documentElement.classList.contains('introtx'))setTimeout(()=>docume
   else if((k==='ArrowUp'||k==='PageUp'||(k===' '&&e.shiftKey))&&up()){e.preventDefault();glide(0);}});
  const pv=root.classList.contains('peekv')&&!!window._touchSnap;
  addEventListener('touchstart',e=>{y0=(scrollY<=T()+2&&e.touches.length===1&&!(pv&&e.target.closest&&e.target.closest('.cover')))?e.touches[0].clientY:null;},{passive:true});
- /* preview: the next page peeks in under the cover. the cover itself is for the graphic only; the peeking page is pulled (or tapped) to go on,
-    and if nobody moves on for a while it lifts twice to show that it can be pulled */
+ /* phones: the cover is for the graphic only. the next page peeks in as a sheet that is pulled (or tapped) to go on;
+    if nobody moves on for a while it lifts twice (with the rest dimmed) to show that it can be pulled */
  if(pv){hero.addEventListener('click',e=>{if(scrollY<4&&!anim&&!(e.target.closest&&e.target.closest('a,button')))glide(T());});
-  let lastT=performance.now(),shown=0;addEventListener('touchstart',()=>{lastT=performance.now();hero.classList.remove('nudge');root.classList.remove('nudging');},{passive:true});
+  let lastT=performance.now(),shown=0,dimT=0;addEventListener('touchstart',()=>{lastT=performance.now();hero.classList.remove('nudge');root.classList.remove('nudging');},{passive:true});
   setInterval(()=>{const n=performance.now();if(scrollY>T()/2){shown=2;return;}if(shown>=2||scrollY>4||anim||document.hidden||root.classList.contains('focus')||n-lastT<(shown?10000:4000))return;
-   shown++;lastT=n;hero.classList.remove('nudge');void hero.offsetWidth;hero.classList.add('nudge');root.classList.add('nudging');clearTimeout(window._dimT);window._dimT=setTimeout(()=>root.classList.remove('nudging'),1050);},400);
+   shown++;lastT=n;hero.classList.remove('nudge');void hero.offsetWidth;hero.classList.add('nudge');root.classList.add('nudging');clearTimeout(dimT);dimT=setTimeout(()=>root.classList.remove('nudging'),1050);},400);
   hero.addEventListener('animationend',e=>{if(e.animationName==='nudge')hero.classList.remove('nudge');});
-  /* focus: at first only the graphic shows (no header, no peeking page). a light tap, or 10s, brings them in */
+  /* keep the title (and so the graphic) in the middle of the screen */
   const cvr=$('cover');
   const centre=()=>{if(!cvr)return;const pw=cvr.querySelector('.pw');if(!pw)return;let off=parseFloat(root.style.getPropertyValue('--cvoff'))||0;
-   for(let k=0;k<3;k++){const w=pw.getBoundingClientRect();off=Math.max(-24,off+(innerHeight/2-(w.top+w.bottom)/2)*2);root.style.setProperty('--cvoff',off.toFixed(1)+'px');}
+   const hh=document.querySelector('header').offsetHeight;/* measured inside the cover, so it is right at any scroll position */
+   for(let k=0;k<3;k++){const w=pw.getBoundingClientRect(),c=cvr.getBoundingClientRect();off=Math.max(-24,off+(innerHeight/2-(hh+(w.top+w.bottom)/2-c.top))*2);root.style.setProperty('--cvoff',off.toFixed(1)+'px');}
    dispatchEvent(new Event('resize'));};
   (document.fonts?document.fonts.ready:Promise.resolve()).then(()=>requestAnimationFrame(centre));addEventListener('load',()=>{setTimeout(centre,60);setTimeout(centre,800);});
   let fw=innerWidth;addEventListener('resize',e=>{if(e.isTrusted&&innerWidth!==fw){fw=innerWidth;root.style.setProperty('--cvoff','0px');requestAnimationFrame(centre);}});
+  /* focus: graphic only. a light tap flips header + sheet in and out; with no tap they come in by themselves after 10s */
   let focus=root.classList.contains('focus'),auto=0;const setF=v=>{if(focus===v)return;focus=v;root.classList.toggle('focus',v);if(!v)lastT=performance.now()+700;};
-  /* a light tap on the cover flips between graphic-only and header + peeking page; with no tap it opens by itself after 10s */
   let td=null;cvr&&cvr.addEventListener('pointerdown',e=>{td={x:e.clientX,y:e.clientY,t:performance.now()};});
   addEventListener('pointerup',e=>{if(!td)return;const q=td;td=null;if(scrollY<4&&performance.now()-q.t<450&&Math.hypot(e.clientX-q.x,e.clientY-q.y)<12){clearTimeout(auto);setF(!focus);}});
   addEventListener('scroll',()=>{if(scrollY>8)setF(false);},{passive:true});
@@ -1276,7 +1280,9 @@ if(!document.documentElement.classList.contains('introtx'))setTimeout(()=>docume
    setTimeout(()=>{root.classList.remove('introtx');setTimeout(()=>root.classList.add('played'),2400);},1150);
    auto=setTimeout(()=>setF(false),10000);};
   if(root.classList.contains('intro')){(document.fonts?document.fonts.ready:Promise.resolve()).then(()=>requestAnimationFrame(go));setTimeout(go,1500);}
-  else if(focus)auto=setTimeout(()=>setF(false),10000);}
+  else if(focus)auto=setTimeout(()=>setF(false),10000);
+  /* reload in place: header/sheet appear without sliding once the saved position is back */
+  if(root.classList.contains('rs'))addEventListener('load',()=>setTimeout(()=>root.classList.remove('rs'),900),{once:true});}
  addEventListener('touchmove',e=>{if(y0==null)return;if(window._heroSpin){return;}if(anim){e.preventDefault();return;}const dy=e.touches[0].clientY-y0;
   if((dy<0&&down())||(dy>0&&up()))e.preventDefault();},{passive:false});
  addEventListener('touchend',e=>{if(y0==null)return;const dy=e.changedTouches[0].clientY-y0;y0=null;if(window._heroSpin||Math.abs(dy)<24)return;
@@ -1306,7 +1312,7 @@ if(!document.documentElement.classList.contains('introtx'))setTimeout(()=>docume
  addEventListener('touchend',()=>{if(!('onscrollend' in window)){clearTimeout(st);st=setTimeout(settle,260);}},{passive:true});
 })();
 (function(){if('scrollRestoration' in history)history.scrollRestoration='manual';const K='v2pos';
- const save=()=>{try{const hb=document.querySelector('header').getBoundingClientRect().bottom;const secs=[...document.querySelectorAll('main > section, .stage > section')];
+ const save=()=>{try{const hb=document.querySelector('header').offsetHeight;const secs=[...document.querySelectorAll('main > section, .stage > section')];
   let s=secs.find(x=>x.getBoundingClientRect().bottom>hb+1);if(!s||scrollY<4){sessionStorage.removeItem(K);return;}
   const el=s.id==='works'&&curPiece&&$(curPiece)?$(curPiece):s;
   sessionStorage.setItem(K,JSON.stringify({id:el.id,off:el.getBoundingClientRect().top-hb,piece:curPiece}));}catch(e){}};
@@ -1314,7 +1320,7 @@ if(!document.documentElement.classList.contains('introtx'))setTimeout(()=>docume
  let svT=0;addEventListener('scroll',()=>{clearTimeout(svT);svT=setTimeout(save,220);},{passive:true});addEventListener('resize',()=>{clearTimeout(svT);svT=setTimeout(save,400);});
  let p=null;try{p=JSON.parse(sessionStorage.getItem(K)||'null');}catch(e){}
  if(p)window._noSnap=performance.now()+2500;
- const go=()=>{if(!p)return;if(p.piece&&$(p.piece)&&p.piece!==curPiece)solo(p.piece,0);const s=$(p.id);if(!s)return;const hb=document.querySelector('header').getBoundingClientRect().bottom;const y=s.getBoundingClientRect().top+scrollY-hb-p.off;
+ const go=()=>{if(!p)return;if(p.piece&&$(p.piece)&&p.piece!==curPiece)solo(p.piece,0);const s=$(p.id);if(!s)return;const hb=document.querySelector('header').offsetHeight;const y=s.getBoundingClientRect().top+scrollY-hb-p.off;
   if(y>document.documentElement.scrollHeight-innerHeight+1)return;/* page not tall enough yet: wait for the next pass instead of landing at the bottom */
   if(Math.abs(y-scrollY)>1)scrollTo({top:y,behavior:'instant'});};
  try{go();}catch(e){}

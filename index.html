@@ -468,7 +468,7 @@ dialog{--bg:#1A1B1E;--wall:#131411;--ink:#EDEDE8;--quiet:#9E9E96;--line:#33353B;
 .pieces.solo .scr{margin-inline:0}
 .pieces.solo .plabel h3{margin-bottom:4px}
 .pieces.solo .piece.sin{animation:pin .5s cubic-bezier(.2,.7,.2,1)}
-@keyframes pin{from{opacity:.15;transform:translateX(calc(var(--sx,0px) * .5))}to{opacity:1;transform:none}}
+@keyframes pin{from{opacity:0;transform:translateY(var(--sy,0px))}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.pieces.solo .piece.sin{animation:none}}
 /* pager: on the stage floor; count dead centre; long titles truncate */
 .pager{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:10px;margin-top:auto;padding-top:14px;border-top:1px solid var(--line)}
@@ -594,6 +594,8 @@ html.focus .stage .mw{transform:translateY(calc(var(--peek) + 100lvh - 100svh + 
 
 /* programmatic jumps (menu, logo): the room takes the destination's tone quickly at the start instead of fading through grey on the way */
 :root.cq{transition-duration:.3s!important}
+/* ROBOTAVERSE captions: same size as the other videos */
+.scr .cap.t b{font-size:max(2.6cqw,9px)}.scr .cap.t span{font-size:max(2.05cqw,8px)}
 
 @media(max-width:1000px){.ex .swnote{margin-top:calc(30px - clamp(32px,4.5vw,64px) - clamp(24px,4vw,56px));margin-bottom:calc(2px - clamp(24px,4vw,56px))}}
 .curr .unit td{font-weight:700;padding-top:18px}
@@ -953,7 +955,7 @@ let curPiece=null;
 function solo(id,dir){const ps=[...document.querySelectorAll('.pieces.solo .piece')];if(!ps.length)return;const el=ps.find(p=>p.id===id)||ps[0];curPiece=el.id;
  ps.forEach(p=>{p.hidden=p!==el;});if(dir&&window._savePos)window._savePos();document.querySelectorAll('.pieces.solo .grp').forEach(g=>g.hidden=!g.contains(el));
 
- if(dir&&!calm){el.style.setProperty('--sx',dir>0?'48px':'-48px');el.classList.remove('sin');void el.offsetWidth;el.classList.add('sin');}
+ if(dir&&!calm){el.style.setProperty('--sy',dir>0?'36px':'-36px');el.classList.remove('sin');void el.offsetWidth;el.classList.add('sin');}
  const ls=[...document.querySelectorAll('#idx a')];ls.forEach(a=>a.classList.toggle('cur',a.dataset.go===el.id));
  const a=ls.find(a=>a.dataset.go===el.id),bar=$('idx');if(a&&bar&&bar.scrollWidth>bar.clientWidth)bar.scrollTo({left:bar.scrollLeft+(a.getBoundingClientRect().left-bar.getBoundingClientRect().left)-(bar.clientWidth-a.offsetWidth)/2,behavior:(calm||window._instantIdx)?'auto':'smooth'});
  const i=ps.indexOf(el),name=k=>{const l=ls.find(a=>a.dataset.go===ps[k].id);return l?l.textContent:'';};
@@ -965,19 +967,18 @@ function solo(id,dir){const ps=[...document.querySelectorAll('.pieces.solo .piec
 function stTop(){const h=document.querySelector('header').getBoundingClientRect().bottom,ix=$('idx');return h+(ix&&getComputedStyle(ix).display==='flex'?ix.getBoundingClientRect().height:0);}
 /* a steady screen height: the small viewport (browser bars shown), so the stage does not grow and shrink while a phone's toolbar slides in and out */
 let svhP=null;function steadyH(){if(!svhP){svhP=document.createElement('div');svhP.style.cssText='position:fixed;top:0;left:0;width:0;height:100vh;height:100svh;visibility:hidden;pointer-events:none';document.body.appendChild(svhP);}return svhP.offsetHeight||innerHeight;}
-/* PC: the open work is centred inside the works area (header line to window bottom): the gap above the video equals the gap below the tallest work's text (CPR),
-   and every work starts on that same top line with the same video size. Label heights are measured on off-screen copies without videos,
+/* PC: each work is centred on its own inside the works area (header line to window bottom): the gap above its video equals the gap below its text.
+   All works share one video size (the largest that lets the tallest work fit). Label heights are measured on off-screen copies without videos,
    so no real work is ever shown/hidden (and no video reloads) just to measure. */
-let fitKey='';function soloFit(){const box=document.querySelector('.pieces.solo'),el=curPiece&&$(curPiece);if(!box||!el)return;const g=pieceGap(),S=steadyH()-stTop(),H=S-2*g;
+let fitKey='',fitLab={},fitVW=0;function soloFit(){const box=document.querySelector('.pieces.solo'),el=curPiece&&$(curPiece);if(!box||!el)return;const g=pieceGap(),S=steadyH()-stTop(),H=S-2*g;
  const set=(o,k,v)=>{if(o.style[k]!==v)o.style[k]=v;};const ps=[...box.querySelectorAll('.piece')];
  if(matchMedia('(hover:none) and (pointer:coarse) and (max-width:900px)').matches){set(box,'minHeight','');set(box,'paddingTop','');ps.forEach(p=>{const c=p.querySelector('.scr');if(c)set(c,'maxWidth','');});return;}
- set(box,'minHeight',H+'px');const w=box.clientWidth;const key=w+'|'+S+'|'+lang;if(key===fitKey)return;
- const m=document.createElement('div');m.className='pieces solo';m.setAttribute('aria-hidden','true');m.style.cssText='position:absolute;left:-10000px;top:0;visibility:hidden;pointer-events:none;width:'+w+'px';
- ps.forEach(p=>{const l=p.querySelector('.plabel');if(!l)return;const a=document.createElement('article');a.className='piece';a.appendChild(l.cloneNode(true));m.appendChild(a);});
- document.body.appendChild(m);let lab=0;m.querySelectorAll('.plabel').forEach(l=>{lab=Math.max(lab,l.getBoundingClientRect().height);});
- const gap=parseFloat(getComputedStyle(el).rowGap)||0;m.remove();
- let vw=w;if(vw*9/16+gap+lab>H)vw=Math.max(240,Math.floor((H-gap-lab)*16/9));const mw=vw<w?vw+'px':'';ps.forEach(p=>{const c=p.querySelector('.scr');if(c)set(c,'maxWidth',mw);});
- const tall=vw*9/16+gap+lab;set(box,'paddingTop',Math.max(0,Math.floor((S-tall)/2-g))+'px');fitKey=key;}
+ set(box,'minHeight',H+'px');const w=box.clientWidth;const key=w+'|'+S+'|'+lang;const gap=parseFloat(getComputedStyle(el).rowGap)||0;
+ if(key!==fitKey){const m=document.createElement('div');m.className='pieces solo';m.setAttribute('aria-hidden','true');m.style.cssText='position:absolute;left:-10000px;top:0;visibility:hidden;pointer-events:none;width:'+w+'px';
+  ps.forEach(p=>{const l=p.querySelector('.plabel');if(!l)return;const a=document.createElement('article');a.className='piece';a.dataset.for=p.id;a.appendChild(l.cloneNode(true));m.appendChild(a);});
+  document.body.appendChild(m);fitLab={};let lab=0;m.querySelectorAll('.piece').forEach(a=>{const h=a.querySelector('.plabel').getBoundingClientRect().height;fitLab[a.dataset.for]=h;lab=Math.max(lab,h);});m.remove();
+  let vw=w;if(vw*9/16+gap+lab>H)vw=Math.max(240,Math.floor((H-gap-lab)*16/9));fitVW=vw;const mw=vw<w?vw+'px':'';ps.forEach(p=>{const c=p.querySelector('.scr');if(c)set(c,'maxWidth',mw);});fitKey=key;}
+ const tall=fitVW*9/16+gap+(fitLab[el.id]||0);set(box,'paddingTop',Math.max(0,Math.round((S-tall)/2-g))+'px');}
 let fitW=innerWidth,fitH=0;addEventListener('resize',()=>{const h=steadyH();if(innerWidth!==fitW||h!==fitH){fitW=innerWidth;fitH=h;soloFit();}});
 function soloStep(d){const ps=[...document.querySelectorAll('.pieces.solo .piece')];const i=ps.findIndex(p=>p.id===curPiece);const j=(i+d+ps.length)%ps.length;if(j===i)return;solo(ps[j].id,d);soloView();}
 /* keep the shown work in view after switching: if its top has scrolled off (or sits low), bring it up under the sticky bars */
@@ -1049,9 +1050,9 @@ function pieceGap(){return innerWidth>1000?28:Math.max(innerWidth*.05,16);}
 function noSnapUntilStill(){window._noSnap=Infinity;const end=()=>{window._noSnap=performance.now()+150;};if('onscrollend' in window)addEventListener('scrollend',end,{once:true});setTimeout(()=>{if(window._noSnap===Infinity)end();},2500);}
 function goTo(el){noSnapUntilStill();if(el&&el.id==='works'&&innerWidth>1000&&curPiece&&$(curPiece)&&document.querySelector('.pieces.solo'))el=$(curPiece);/* a work in the one-at-a-time stage: align the stage itself (its top padding centres the work on PC) */if(el&&el.classList.contains('piece')&&el.closest('.pieces.solo'))el=el.closest('.pieces.solo');const isPiece=el.classList.contains('piece')||el.classList.contains('solo');const hb=document.querySelector('header').getBoundingClientRect().bottom;const hh=isPiece?hb:hb-2; /* sections: tuck their top hairline under the header so only one line shows */const ix=$('idx');const ih=isPiece&&ix&&getComputedStyle(ix).display==='flex'?ix.getBoundingClientRect().height:0;
  const y=el.getBoundingClientRect().top+scrollY-hh-ih-(isPiece?pieceGap():0);const max=document.documentElement.scrollHeight-innerHeight;if(window._cineTo){const wk=$('works');window._cineTo(!!(wk&&(el===wk||wk.contains(el))));}scrollTo({top:Math.max(0,Math.min(y,max)),behavior:calm?'auto':'smooth'});}
-function setSide(){const s=document.querySelector('.exside'),sec=$('works');if(!s||!sec)return;const hh=document.querySelector('header').getBoundingClientRect().height,pad=parseFloat(getComputedStyle(sec).paddingTop)||0;
- /* stick exactly where the title already sits, so it never moves; only on short windows let it rise just enough to keep the list on screen */
- const top=Math.max(hh+12,Math.min(hh+pad,innerHeight-s.offsetHeight-16));document.documentElement.style.setProperty('--sidetop',top+'px');}
+function setSide(){const s=document.querySelector('.exside'),nav=$('idx');if(!s||!nav)return;const hh=document.querySelector('header').getBoundingClientRect().height,S=steadyH()-stTop();
+ /* the work list sits in the middle of the works area (title above it); on short windows it rises just enough to stay on screen */
+ const top=Math.max(hh+12,Math.min(Math.round(hh+(S-nav.offsetHeight)/2-nav.offsetTop),innerHeight-s.offsetHeight-16));document.documentElement.style.setProperty('--sidetop',top+'px');}
 function setHH(){setSide();document.documentElement.style.setProperty('--hh',document.querySelector('header').offsetHeight+'px');document.documentElement.style.setProperty('--st',stickTop()+'px');}addEventListener('resize',()=>{setHH();updIdx();});
 const dlg=$('dlg'),body=$('dbody');
 function open(id){const w=W.concat(WC).find(x=>x.id===id);if(!w)return;const d=w[lang],L=UI[lang].L;
@@ -1354,7 +1355,7 @@ if(!document.documentElement.classList.contains('introtx'))setTimeout(()=>docume
  let lastY=scrollY,dir=1;addEventListener('scroll',()=>{const y=scrollY;if(Math.abs(y-lastY)>1)dir=y>lastY?1:-1;lastY=y;},{passive:true});
  const snapTarget=()=>{const hb=document.querySelector('header').getBoundingClientRect().bottom,avail=innerHeight-hb,lo=dir>0?2:-Math.min(avail*.16,130),hi=dir>0?avail*.5:-2;let best=null;
   document.querySelectorAll('main > .band').forEach(sec=>{let el=sec,off=-2;
-   if(sec.id==='works'&&innerWidth>1000&&typeof curPiece!=='undefined'&&curPiece&&$(curPiece)){el=$(curPiece);off=pieceGap();}
+   if(sec.id==='works'&&innerWidth>1000&&document.querySelector('.pieces.solo')){el=document.querySelector('.pieces.solo');off=pieceGap();}
    const d=el.getBoundingClientRect().top-hb-off;if(d>lo&&d<hi&&(best==null||Math.abs(d)<Math.abs(best)))best=d;});
   return best;};
  const maxY=()=>document.documentElement.scrollHeight-innerHeight;
@@ -1366,7 +1367,7 @@ if(!document.documentElement.classList.contains('introtx'))setTimeout(()=>docume
     so there the snap waits until the page has fully stopped (settle) instead of taking over at the halfway line */
  let lastIn='wheel';addEventListener('touchstart',()=>{lastIn='touch';},{passive:true});addEventListener('wheel',()=>{lastIn='wheel';},{passive:true});addEventListener('keydown',()=>{lastIn='key';});
  let ck=0;const eager=()=>{ck=0;if(window._touchSnap||lastIn==='touch'||anim||dir<0||quiet()||performance.now()<cool||scrollY<=T()+2)return;const hb=document.querySelector('header').getBoundingClientRect().bottom,mid=(innerHeight-hb)*.5;let best=null;
-  document.querySelectorAll('main > .band').forEach(sec=>{let el=sec,off=-2;if(sec.id==='works'&&innerWidth>1000&&typeof curPiece!=='undefined'&&curPiece&&$(curPiece)){el=$(curPiece);off=pieceGap();}const d=el.getBoundingClientRect().top-hb-off;if(d>2&&d<mid&&(best==null||d<best))best=d;});
+  document.querySelectorAll('main > .band').forEach(sec=>{let el=sec,off=-2;if(sec.id==='works'&&innerWidth>1000&&document.querySelector('.pieces.solo')){el=document.querySelector('.pieces.solo');off=pieceGap();}const d=el.getBoundingClientRect().top-hb-off;if(d>2&&d<mid&&(best==null||d<best))best=d;});
   if(best==null)return;const to=Math.min(Math.round(scrollY+best),maxY());if(to-scrollY>2)glide(to,true);};
  addEventListener('scroll',()=>{if(!ck)ck=requestAnimationFrame(eager);},{passive:true});
  if('onscrollend' in window)addEventListener('scrollend',()=>setTimeout(settle,60));else addEventListener('scroll',()=>{clearTimeout(st);st=setTimeout(settle,180);},{passive:true});
@@ -1375,7 +1376,7 @@ if(!document.documentElement.classList.contains('introtx'))setTimeout(()=>docume
 (function(){if('scrollRestoration' in history)history.scrollRestoration='manual';const K='v2pos';
  const save=()=>{try{const hb=document.querySelector('header').offsetHeight;const secs=[...document.querySelectorAll('main > section, .stage > section')];
   let s=secs.find(x=>x.getBoundingClientRect().bottom>hb+1);if(!s||scrollY<4){sessionStorage.removeItem(K);return;}
-  const el=s.id==='works'&&curPiece&&$(curPiece)?$(curPiece):s;
+  const el=s;
   sessionStorage.setItem(K,JSON.stringify({id:el.id,off:el.getBoundingClientRect().top-hb,piece:curPiece}));}catch(e){}};
  /* save while the page is settled (debounced), not at pagehide: some browsers already shift the layout while unloading */
  let svT=0;addEventListener('scroll',()=>{clearTimeout(svT);svT=setTimeout(save,220);},{passive:true});

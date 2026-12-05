@@ -536,7 +536,6 @@ html.intro .stage .mw,html.intro header,html.rs header,html.rs .stage .mw,html.r
 .cue:hover{box-shadow:0 14px 36px rgba(30,30,20,.2)}
 html.focus .cue{opacity:0;transform:translateX(-50%) translateY(18px) scale(.86);pointer-events:none;transition:opacity .2s,transform .2s}
 @keyframes cuebob{0%,100%{transform:translateY(-2px)}50%{transform:translateY(3px)}}
-#skillsIn .sklead{max-width:none}
 /* phones: the cover is for the graphic only; the next page peeks in as a sheet */
 @media (hover:none) and (pointer:coarse) and (max-width:900px){
 html{--peek:46px}
@@ -570,6 +569,9 @@ html.focus .stage .mw{transform:translateY(calc(var(--peek) + 100lvh - 100svh + 
 #profIn > div > p{max-width:none!important;margin:0 0 1.1em!important}#profIn > div > p:last-child{margin-bottom:0!important}
 @media(min-width:761px){#profIn.two{grid-template-columns:minmax(0,.62fr) minmax(0,1.38fr);gap:clamp(40px,5.5vw,88px)}}
 #profIn h2.big{white-space:nowrap;width:max-content;position:relative;z-index:1}
+/* history list: same text size as the body copy; first item sits as close to the heading rule as the items do to each other */
+#profIn ol.time li{font-size:clamp(16px,1.5vw,18px);line-height:1.7}#profIn ol.time .d{font-size:.86em}
+#profIn h3.l2{margin-bottom:0!important}
 
 @media(max-width:1000px){.ex .swnote{margin-top:calc(30px - clamp(32px,4.5vw,64px) - clamp(24px,4vw,56px));margin-bottom:calc(2px - clamp(24px,4vw,56px))}}
 .curr .unit td{font-weight:700;padding-top:18px}
@@ -660,7 +662,7 @@ ja:{lang:"ja",cover:"ゲームクライアントプログラマー\nアートも
   ["チーム制作",[["",["役割分担とレベルの統合","Notion を使った共同開発の管理","デザイナーとの連携"]]],"VR スマートケアスペース、元素の庭、願いの灯"]],
  noCpp:"Unreal Engine (Blueprint)と Unity (C#)の授業が可能です。",currH:"カリキュラム案",currNote:"募集要項の年間25週に合わせた例です（1回2コマ・100分）。4週ごとにひとつのゲームを完成させながら必要な機能を学び、最後の5週はチームで自由にゲームを企画・制作します。",week:"週",content:"内容",wk:w=>`第${w}週`,
  currUE:"例題5本＋チーム制作",currUN:"例題5本＋チーム制作",
- profH:"プロフィール",prof1:"IT系のメディア工学を専攻して開発の基礎を身につけ、4年次にはニューメディア企業での4か月間のインターンシップで実務を経験しました。その後、同大学の大学院修士課程に進学し、政府機関や複数の企業との協業プロジェクトでコンテンツの制作・納品を担ってきました。\nどのプロジェクトでも、初めて扱う技術を自ら習得しながら定められた期限までに形にし、チームでは役割分担とルールを先に決めて、それぞれの作業がひとつに自然とつながるよう調整してきました。また、さまざまなクライアントとユーザー体験について議論を重ねるなかで、コンテンツを作ること以上に、体験する人にどう感じられ、何を残すのかを考えるHCIの観点が重要であると気づき、その考察を修士論文とSCIE論文にまとめました。\n修士課程在学中には、学部生を対象とした授業を2回担当しました。これまでの制作経験とノウハウを生かし、人に寄り添い、人の役に立つコンテンツをつくる人材の育成に貢献したいと考えています。",
+ profH:"プロフィール",prof1:"IT系のメディア工学を専攻して開発の基礎を身につけ、4年次にはニューメディア企業での4か月間のインターンシップで実務を経験しました。その後、同大学の大学院修士課程に進学し、政府機関や複数の企業との協業プロジェクトでコンテンツの制作・納品を担ってきました。\nさまざまなクライアントとユーザー体験について議論を重ねるなかで、コンテンツを作ること以上に、体験する人にどう感じられ、何を残すのかを考えるHCIの観点が重要であると気づき、その考察を修士論文とSCIE論文にまとめました。\n修士課程在学中には、学部生を対象とした授業を2回担当しました。これまでの制作経験とノウハウを生かし、人に寄り添い、人の役に立つコンテンツをつくる人材の育成に貢献したいと考えています。",
  ltc:[["Learn","技術とトレンドを追い続け、新しいツールを自分から学ぶ"],["Think","身につけた技術をどんなコンテンツに広げられるか考える"],["Create","アイデアを実現できる形にし、完成度を高める"]],
  prof2:"研究テーマは教育用VRのUXデザインです。修士研究では、心肺蘇生（CPR）の手順を学ぶVRコンテンツを用いて、学習効果を高める設計を検証しました。",
  histH:"学歴・経歴",skillsH:"スキル",skills:[["ゲームエンジン","Unreal Engine 5 (Blueprint, UMG, Sequencer)<br>Unity (C#)"],["3D・映像","Blender, Maya<br>After Effects, Premiere Pro<br>Photoshop"]],
@@ -682,7 +684,7 @@ ko:{lang:"ko",cover:"게임 클라이언트 프로그래머\n아트까지 다루
   ["팀 제작",[["",["역할 분담과 레벨 통합","Notion을 활용한 협업 관리","디자이너와의 협업"]]],"VR 스마트돌봄스페이스, 원소의 정원, 소원등"]],
  noCpp:"Unreal Engine (Blueprint)과 Unity (C#) 수업이 가능합니다.",currH:"커리큘럼(안)",currNote:"모집공고의 연간 25주에 맞춘 예시입니다(1회 2차시·100분). 4주마다 게임 하나를 완성하며 필요한 기능을 배우고, 마지막 5주는 팀별로 원하는 게임을 기획·제작합니다.",week:"주차",content:"내용",wk:w=>`${w}주차`,
  currUE:"예제 5개 + 팀 제작",currUN:"예제 5개 + 팀 제작",
- profH:"프로필",prof1:"IT 기반의 미디어공학을 전공하며 개발의 기본기를 다졌고, 4학년 때 뉴미디어 기업에서 4개월간 인턴으로 일하며 실무를 경험했습니다. 이후 모교 대학원 석사 과정에 진학해 정부기관 및 여러 기업과의 협업 프로젝트에서 콘텐츠를 제작하고 납품해 왔습니다.\n프로젝트마다 처음 다루는 기술도 직접 익혀 정해진 기한 안에 결과물을 완성했고, 팀 작업에서는 역할 분담과 규칙을 먼저 정해 각자의 작업이 하나로 자연스럽게 이어지도록 조율했습니다. 또한 다양한 클라이언트와 사용자 경험을 논의하면서, 콘텐츠를 만드는 것 이상으로 체험하는 사람에게 어떻게 느껴지고 무엇을 남기는지를 살피는 HCI 관점의 고찰이 중요하다는 것을 깨달았고, 이를 바탕으로 석사 학위 논문과 SCIE 논문을 집필했습니다.\n석사 과정 중에는 학부생을 대상으로 두 차례 강의를 진행했습니다. 그동안 쌓아 온 제작 경험과 노하우를 바탕으로, 사람에게 친화적이고 도움이 되는 콘텐츠를 만드는 후학을 양성하는 데 기여하고 싶습니다.",
+ profH:"프로필",prof1:"IT 기반의 미디어공학을 전공하며 개발의 기본기를 다졌고, 4학년 때 뉴미디어 기업에서 4개월간 인턴으로 일하며 실무를 경험했습니다. 이후 모교 대학원 석사 과정에 진학해 정부기관 및 여러 기업과의 협업 프로젝트에서 콘텐츠를 제작하고 납품해 왔습니다.\n다양한 클라이언트와 사용자 경험을 논의하면서, 콘텐츠를 만드는 것 이상으로 체험하는 사람에게 어떻게 느껴지고 무엇을 남기는지를 살피는 HCI 관점의 고찰이 중요하다는 것을 깨달았고, 이를 바탕으로 석사 학위 논문과 SCIE 논문을 집필했습니다.\n석사 과정 중에는 학부생을 대상으로 두 차례 강의를 진행했습니다. 그동안 쌓아 온 제작 경험과 노하우를 바탕으로, 사람에게 친화적이고 도움이 되는 콘텐츠를 만드는 후학을 양성하는 데 기여하고 싶습니다.",
  ltc:[["Learn","기술과 트렌드를 꾸준히 따라가며 새로운 툴을 스스로 익힙니다"],["Think","익힌 기술을 어떤 콘텐츠로 넓힐 수 있을지 고민합니다"],["Create","아이디어를 실현 가능한 형태로 만들고 완성도를 높입니다"]],
  prof2:"연구 주제는 교육용 VR의 UX 디자인입니다. 석사 연구에서는 심폐소생술(CPR) 절차를 배우는 VR 콘텐츠를 통해 학습 효과를 높이는 설계를 검증했습니다.",
  histH:"학력·경력",skillsH:"스킬",skills:[["게임 엔진","Unreal Engine 5 (Blueprint, UMG, Sequencer)<br>Unity (C#)"],["3D·영상","Blender, Maya<br>After Effects, Premiere Pro<br>Photoshop"]],
@@ -917,7 +919,7 @@ function render(){document.title=lang==='ko'?'오유림 포트폴리오｜XR·�
  $('teachIn').innerHTML=`<h2 class="big">${U.teachH}</h2><p class="tlead">${U.noCpp}${lang==='ko'?' ':''}${U.currNote}</p>
 <div class="curr"><div class="ctabs" role="tablist">${[["UE","Unreal Engine",U.currUE],["UN","Unity",U.currUN]].map(c=>`<button type="button" role="tab" data-c="${c[0]}" aria-selected="${curTab===c[0]}">${c[1]}<span>${c[2]}</span></button>`).join("")}</div><div class="cgrid">${[["UE","Unreal Engine",U.currUE],["UN","Unity",U.currUN]].map(c=>`<div class="cpanel" role="tabpanel" data-c="${c[0]}"${curTab===c[0]?"":" hidden"}><div class="cph"><b>${c[1]}</b><span>${c[2]}</span></div>${table(CUR[lang][c[0]],U)}</div>`).join("")}</div></div>`;
  $('profIn').innerHTML=`<div><h2 class="big">${U.profH}</h2>${U.prof1.split('\n').map(t=>`<p>${t}</p>`).join('')}</div><div><h3 class="l2">${U.histH}</h3><ol class="time">${HIST[lang].map(h=>`<li><span class="d">${h[0]}</span><span>${h[1]}</span></li>`).join('')}</ol></div>`;
- $('skillsIn').innerHTML=`<h2 class="big">${U.skillsH}</h2><p class="tlead sklead">${U.skillsLead}</p><div class="teach">${U.teach.map(c=>`<div><h3 class="l2">${c[0]}</h3>${c[1].map(g=>(g[0]?`<h4>${g[0]}</h4>`:'')+`<ul>${g[1].map(x=>`<li>${x}</li>`).join('')}</ul>`).join('')}<p class="from">${U.fromL}${c[2]}</p></div>`).join('')}</div>`;
+ $('skillsIn').innerHTML=`<h2 class="big">${U.skillsH}</h2><div class="teach">${U.teach.map(c=>`<div><h3 class="l2">${c[0]}</h3>${c[1].map(g=>(g[0]?`<h4>${g[0]}</h4>`:'')+`<ul>${g[1].map(x=>`<li>${x}</li>`).join('')}</ul>`).join('')}<p class="from">${U.fromL}${c[2]}</p></div>`).join('')}</div>`;
  $('contactIn').innerHTML=`<h2 class="big">${U.contactH}</h2><p class="clead">${U.contactP.split(/(?<=[。.])\s*/).filter(Boolean).map(t=>`<span class="sent">${t}</span>`).join(' ')}</p><div class="row"><a class="mail" href="mailto:yurimblossom@gmail.com">yurimblossom@gmail.com</a><button class="btn" id="copy" type="button">${U.copy}</button></div><div class="dl"><p class="dlh">${lang==='ko'?'포트폴리오 파일 다운로드':'ポートフォリオのダウンロード'}</p><div class="dlb">${[['pdf','PDF']].map(([x,n])=>`<a class="dlbtn" href="${x==='pptx'?'https://yurimudayo.github.io/Portfolio/':''}downloads/OhYurim_Portfolio_${lang.toUpperCase()}.${x}?v=11" download><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 19h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>${n}</span><small>7.6MB</small></a>`).join('')}</div></div>`;
  $('close').setAttribute('aria-label',U.close);$('fabMailT').textContent=U.btnContact;$('fabMail').setAttribute('aria-label',U.btnContact);$('fabTop').setAttribute('aria-label',lang==='ja'?'ページの先頭へ':'맨 위로');
  document.querySelectorAll('video.auto').forEach(n=>{const o=keep.get(n.dataset.src);if(!o)return;keep.delete(n.dataset.src);o.setAttribute('aria-label',n.getAttribute('aria-label'));o.className=n.className+(o.classList.contains('on')?' on':'');n.replaceWith(o);});keep.forEach(unload);

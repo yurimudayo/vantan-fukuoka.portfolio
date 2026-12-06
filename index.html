@@ -427,7 +427,7 @@ html.rvon .tile.rv.rvin{transform:none}
 .cover::before{flex-grow:.5}
 }
 @media(min-width:1001px){
-.exside{position:sticky;top:var(--sidetop,calc(var(--hh,60px) + 24px));align-self:start}
+.exside{align-self:start}
 .exside .big{margin-bottom:32px!important}
 .exside .idx{position:static}
 }
@@ -995,6 +995,8 @@ function solo(id,dir){const ps=[...document.querySelectorAll('.pieces.solo .piec
   pv.setAttribute('aria-label',(lang==='ko'?'이전 작품: ':'前の作品：')+name(pi));nx.setAttribute('aria-label',(lang==='ko'?'다음 작품: ':'次の作品：')+name(ni));}
  soloFit();setTimeout(soloFit,120);setTimeout(soloFit,600);if(typeof setSide==='function')setSide();if(typeof updFab==='function'&&$('fabTop'))setTimeout(updFab,50);}
 /* fixed stage: video shrinks only as much as needed so label + pager always fit; pager sits on the stage floor */
+/* the works title and the whole one-screen stage fit on one screen together (big screens): docking on the title is enough, nothing moves on to the stage */
+function wholeFits(){const s=$('works'),b=document.querySelector('.pieces.solo');if(!s||!b)return false;return b.getBoundingClientRect().bottom-s.getBoundingClientRect().top<=steadyH()-(document.querySelector('header').offsetHeight-2)+1;}
 function stTop(){const h=document.querySelector('header').offsetHeight,ix=$('idx');return h+(ix&&getComputedStyle(ix).display==='flex'?ix.getBoundingClientRect().height:0);}
 /* a steady screen height: the small viewport (browser bars shown), so the stage does not grow and shrink while a phone's toolbar slides in and out */
 let svhP=null;function steadyH(){if(!svhP){svhP=document.createElement('div');svhP.style.cssText='position:fixed;top:0;left:0;width:0;height:100vh;height:100svh;visibility:hidden;pointer-events:none';document.body.appendChild(svhP);}return svhP.offsetHeight||innerHeight;}
@@ -1027,6 +1029,7 @@ let fitKey='',fitLab={},fitVW=0;function soloFit(){const box=document.querySelec
  const set=(o,k,v)=>{if(o.style[k]!==v)o.style[k]=v;};const ps=[...box.querySelectorAll('.piece')];
  if(matchMedia(PHQ).matches){set(box,'minHeight','');set(box,'paddingTop','');set(box,'marginTop','');return wmobFit(box,el,ps,set);}
  if(document.documentElement.classList.contains('wmob')){set(box,'minHeight','');set(box,'paddingTop','');set(box,'marginTop','');return wmobFit(box,el,ps,set);}
+ /* PC: no ellipsis left over from the mobile layout (the video shrinks instead, so every text shows in full) */ps.forEach(p=>p.querySelectorAll('.plabel > div:last-child > p').forEach(x=>{set(x,'display','');set(x,'webkitLineClamp','');set(x,'webkitBoxOrient','');set(x,'overflow','');}));
  set(box,'height','');wmobKey='';const two=twoCol(),g=pieceGap(),hb=document.querySelector('header').offsetHeight;/* layout height: the header may be slid away on the first screen */
  /* two columns: the stage runs from the header line to the window bottom (the section docks at its top like the others);
     one column (narrow or short windows, list across the top): the stage starts under the list */
@@ -1047,7 +1050,7 @@ const shield=(()=>{let el=null,n=0;const stop=e=>{if(e.cancelable)e.preventDefau
  const on=()=>mq.matches&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
  const off=()=>{const b=document.querySelector('.pieces.solo');return b?b.getBoundingClientRect().top-stTop():null;};
  const atTitle=()=>{const m=document.querySelector('#works > .snapA');if(!m)return false;const hb=document.querySelector('header').offsetHeight;return Math.abs(m.getBoundingClientRect().top-(parseFloat(m.style.scrollMarginTop)||0)-hb)<=6;};
- const ready=()=>{if(!on()||document.querySelector('dialog[open]'))return false;const d=off();if(d==null||Math.abs(d)<=3)return false;
+ const ready=()=>{if(!on()||document.querySelector('dialog[open]')||wholeFits())return false;const d=off();if(d==null||Math.abs(d)<=3)return false;
   if(d>0&&d<innerHeight&&dir>0&&atTitle())return true;
   /* overshot the title (or coming back up): if the works stage already fills 40% of the screen under the menu, it is snapped into place too */
   const b=document.querySelector('.pieces.solo').getBoundingClientRect(),top=document.querySelector('header').offsetHeight,vis=Math.min(b.bottom,innerHeight)-Math.max(b.top,top);return vis/(innerHeight-top)>=.4;};
@@ -1068,7 +1071,7 @@ const shield=(()=>{let el=null,n=0;const stop=e=>{if(e.cancelable)e.preventDefau
 let fitW=innerWidth,fitH=0;addEventListener('resize',()=>{const h=steadyH();if(innerWidth!==fitW||h!==fitH){fitW=innerWidth;fitH=h;soloFit();}});
 function soloStep(d){const ps=[...document.querySelectorAll('.pieces.solo .piece')];const i=ps.findIndex(p=>p.id===curPiece);const j=(i+d+ps.length)%ps.length;if(j===i)return;solo(ps[j].id,d);soloView();}
 /* keep the shown work in view after switching: if its top has scrolled off (or sits low), bring it up under the sticky bars */
-function soloView(){if(twoCol()){const w=$('works'),hb=document.querySelector('header').getBoundingClientRect().bottom;if(w&&Math.abs(w.getBoundingClientRect().top-(hb-2))>6)goTo(w);return;}const el=$(curPiece)&&document.querySelector('.pieces.solo');if(!el)return;const r=el.getBoundingClientRect(),top=stTop(),gp=document.documentElement.classList.contains('wmob')?0:pieceGap();if(Math.abs(r.top-top-gp)>6)goTo(el);}
+function soloView(){if(twoCol()){const w=$('works'),hb=document.querySelector('header').getBoundingClientRect().bottom;if(w&&Math.abs(w.getBoundingClientRect().top-(hb-2))>6)goTo(w);return;}const el=$(curPiece)&&document.querySelector('.pieces.solo');if(!el)return;if(wholeFits()){/* title and stage fit together: stay put while the stage is fully in view, else dock on the title */const q=el.getBoundingClientRect(),hb=document.querySelector('header').getBoundingClientRect().bottom;if(q.top<hb-1||q.bottom>innerHeight+1)goTo($('works'));return;}const r=el.getBoundingClientRect(),top=stTop(),gp=document.documentElement.classList.contains('wmob')?0:pieceGap();if(Math.abs(r.top-top-gp)>6)goTo(el);}
 
 /* reading position that survives a re-render: the element under the top edge, found again by its place in the DOM (same structure in both languages) */
 function grabPos(){try{const hb=document.querySelector('header').getBoundingClientRect().bottom;if(scrollY<4)return null;const y=hb+6;

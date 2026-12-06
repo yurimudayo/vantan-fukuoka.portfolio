@@ -960,7 +960,7 @@ const table=(rows,U)=>'<div class="scroll"><table><thead><tr><th>'+U.week+'</th>
 let curTab='UE';
 function render(){fitKey='';document.title=lang==='ko'?'오유림 포트폴리오｜XR·게임 개발 (Unreal Engine·Unity)':'オ・ユリム ポートフォリオ｜XR・ゲーム開発（Unreal Engine・Unity）';const keep=new Map();document.querySelectorAll('video.auto').forEach(v=>{io.unobserve(v);if(v.getAttribute('src'))keep.set(v.dataset.src,v);else unload(v);});
  const U=UI[lang];document.documentElement.lang=lang;
- { const h=$('hdpdf');h.href=`downloads/OhYurim_Portfolio_${lang.toUpperCase()}.pdf?v=16`;h.setAttribute('aria-label',lang==='ko'?'포트폴리오 PDF 다운로드':'ポートフォリオPDFをダウンロード');h.title=h.getAttribute('aria-label'); }
+ { const h=$('hdpdf');h.href=`downloads/OhYurim_Portfolio_${lang.toUpperCase()}.pdf?v=17`;h.setAttribute('aria-label',lang==='ko'?'포트폴리오 PDF 다운로드':'ポートフォリオPDFをダウンロード');h.title=h.getAttribute('aria-label'); }
  document.querySelectorAll('.lang button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.l===lang)));
  $('logo').innerHTML=lang==='ja'?'オ・ユリム<span> / Oh Yurim</span>':'오유림<span> / Oh Yurim</span>';
  $('nav').innerHTML=['profile','skills','works','teaching','contact'].map((id,i)=>`<a href="#${id}">${U.nav[i]}</a>`).join('');navCur='';requestAnimationFrame(()=>typeof updNav==='function'&&updNav());hdrWrap();
